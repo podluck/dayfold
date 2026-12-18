@@ -1,0 +1,85 @@
+:root {
+  --ink: #414d47;
+  --muted: #616d65;
+  --line: #dce3db;
+  --sage: #dce9df;
+  --pine: #355846;
+  --paper: #f9faf6;
+  color: var(--ink);
+  background: var(--paper);
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+  scroll-padding-top: 20px;
+}
+* { box-sizing: border-box }
+body { margin: auto; width: min(1120px, 88%); font-size: 17px; line-height: 1.55 }
+::selection { color: var(--pine); background: var(--sage) }
+:focus-visible { outline: 2px solid var(--pine); outline-offset: 5px }
+a { color: var(--pine); text-underline-offset: 4px; text-decoration-thickness: 1px }
+a:hover { text-decoration-color: var(--ink); color: #233e31 }
+header, footer, nav, .brand, .download, .intro, figcaption, .switch { display: flex; align-items: center }
+header, footer, nav { gap: 30px }
+header, footer { font-size: 15px; padding: 22px 0 }
+header { border-bottom: 1px solid var(--line) }
+.brand, nav a, .switch a, footer a, .download { text-decoration: none }
+nav a:hover, footer a:hover { text-decoration: underline }
+.brand { color: var(--ink); font-size: 24px; font-weight: 500; letter-spacing: -.035em; gap: 7px; margin-right: auto }
+.brand img { margin-left: -3px }
+svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; width: 13px }
+.intro { justify-content: space-between; gap: 46px; padding: 70px 0 52px }
+h1, h2, h3, figure, p, ol { margin: 0 }
+h1, h2, h3 { font-weight: 400; line-height: 1.12; text-wrap: balance }
+h1 { font-size: clamp(42px, 4.5vw, 66px); letter-spacing: -.04em }
+.intro p { margin-top: 16px; max-width: 515px; color: var(--muted); font-size: 19px; line-height: 1.45; text-wrap: pretty }
+.get { display: grid; text-align: center; gap: 3px; font-size: 13px; color: var(--muted); flex-shrink: 0 }
+.download { font-size: 17px; color: var(--pine); background: var(--sage); padding: 13px 26px; border-radius: 9px; gap: 10px; justify-content: center; margin-bottom: 7px; transition: background .17s ease-out }
+.download:hover { background: #d0e2d5 }
+.download svg { width: 21px }
+.screen { display: block; cursor: zoom-in; border-radius: 12px; overflow: hidden; box-shadow: 0 9px 36px #425a491a }
+.screen img { display: block; width: 100%; height: auto; aspect-ratio: 1280 / 840 }
+figcaption { margin-top: 18px; justify-content: space-between; color: var(--muted); font-size: 14px; gap: 14px }
+.switch { gap: 5px }
+.switch a { padding: 8px 13px; border-radius: 7px }
+.switch a[aria-current], .switch a:hover { background: var(--sage) }
+figure { margin-bottom: 72px }
+section { display: grid; grid-template-columns: 31% minmax(0, 1fr); gap: 5%; border-top: 1px solid var(--line); padding: 55px 0 62px }
+section > * { max-width: 620px }
+h2 { font-size: 32px; letter-spacing: -.035em }
+h3 { font-size: 23px; letter-spacing: -.02em; margin-bottom: 14px }
+p + p, p + code, code + p { margin-top: 15px }
+strong { font-weight: 500; color: var(--pine) }
+ol { padding: 0; list-style: none; counter-reset: step }
+li { counter-increment: step; position: relative; padding-left: 46px }
+li + li { margin-top: 32px; border-top: 1px solid var(--line); padding-top: 34px }
+li::before { content: counter(step, decimal-leading-zero); position: absolute; left: 0; font-size: 16px; color: var(--muted) }
+code, kbd { font-size: 0.9em; color: var(--pine); overflow-wrap: anywhere }
+code { display: block; user-select: all }
+footer { border-top: 1px solid var(--line); padding-bottom: 42px }
+footer .brand { font-size: 19px }
+@media (max-width: 800px) {
+  .intro { flex-direction: column; align-items: flex-start; gap: 25px; padding: 44px 0 32px }
+  .intro p { font-size: 17px }
+  h1 { font-size: 44px }
+  figcaption { flex-direction: column; gap: 10px; font-size: 13px }
+  .switch a { padding: 8px }
+  figure { margin-bottom: 46px }
+  section { display: block; padding: 36px 0 42px }
+  h2 { font-size: 29px; margin-bottom: 25px }
+  header, nav, footer { gap: 17px; font-size: 14px }
+  .brand { font-size: 21px }
+  .brand img { width: 30px; height: 30px }
+  li { padding-left: 35px }
+}
+@media (max-width: 480px) {
+  body { width: 90%; font-size: 16px }
+  h1 { font-size: 40px }
+  header, footer, nav { gap: 12px; font-size: 13px }
+  .brand { gap: 4px; font-size: 19px }
+  .get { width: 100% }
+  .switch { gap: 0; flex-wrap: wrap; justify-content: center }
+  .switch a { padding: 8px 6px }
+  figcaption { font-size: 12px }
+  .screen { border-radius: 6px }
+  footer { flex-wrap: wrap }
+}
+@media (prefers-reduced-motion: reduce) { .download { transition: none } }

@@ -14,7 +14,9 @@ case "${2:-app}" in
         swiftc "${flags[@]}" -I "$out" -D PREVIEW Sources/Dayfold/*.swift scripts/Preview.swift "$out/Core.o" -o "$out/Preview" ;;
     test)
         swiftc "${flags[@]}" -I "$out" Tests/DayfoldCoreTests/*.swift "$out/Core.o" -o "$out/Checks"
-        "$out/Checks" ;;
+        "$out/Checks"
+        swiftc "${flags[@]}" -I "$out" Sources/Dayfold/Store.swift Tests/DayfoldAppTests/*.swift "$out/Core.o" -o "$out/StoreChecks"
+        "$out/StoreChecks" ;;
     app)
         swiftc "${flags[@]}" -I "$out" -O -module-name Dayfold Sources/Dayfold/*.swift "$out/Core.o" -o "$out/Dayfold" ;;
     *) exit 2 ;;

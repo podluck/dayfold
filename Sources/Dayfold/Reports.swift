@@ -105,7 +105,7 @@ struct Logbook: View {
             } else {
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 0) {
-                        ForEach(groups.keys.sorted(by: >), id: \.self) { date in
+                        ForEach(groups.keys.compactMap { $0 }.sorted(by: >), id: \.self) { date in
                             Text(date.label("EEEE, d MMMM yyyy")).font(.heading(17)).padding(.vertical, 12)
                             Rule()
                             ForEach(groups[date] ?? []) { entry in

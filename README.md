@@ -2,7 +2,7 @@
 
 A native macOS planner for turning tasks into time blocks. Give each task a goal, place it on your calendar and log what you accomplished. Dayfold works offline with no account, tracking service or calendar connection.
 
-[Download Dayfold for Mac](https://github.com/podluck/dayfold/releases/latest/download/Dayfold-macOS.zip) · [Installation and usage guide](https://podluck.github.io/dayfold/) · [Releases and checksums](https://github.com/podluck/dayfold/releases)
+[Download Dayfold 1.0.2 for Mac](https://github.com/podluck/dayfold/releases/download/v1.0.2/Dayfold-macOS.zip) · [Installation and usage guide](https://podluck.github.io/dayfold/) · [Releases and checksums](https://github.com/podluck/dayfold/releases)
 
 Requires macOS 14 or later on Apple silicon or Intel. The ZIP contains an ad hoc signed build without Apple notarization. Read the [first-open instructions](https://podluck.github.io/dayfold/#install) before installing.
 
@@ -10,13 +10,15 @@ Requires macOS 14 or later on Apple silicon or Intel. The ZIP contains an ad hoc
 
 ## Plan and reflect
 
-1. Select a date and press **⌘N**. Name the task, define its goal, choose a category and set the duration.
-2. Keep the start unscheduled for the task list, or choose a start time. Drag a task into the week or day grid. Drag scheduled blocks to move them, or return them to the task list. Slots are 15 minutes apart. Blocks cannot overlap or span midnight.
-3. Choose **Finish task**. Enter the result and correct the minutes if needed. Saving an achievement records those minutes once.
+1. Click **+** beside **Task list** or press **⌘N**. Name the task, define its goal and set the duration. You can leave it **Uncategorized** and undated.
+2. Choose **Add date** to assign a day. Keep **Start** at **No time** to leave the task in the list. To create a block, choose a start time or drag any task onto the calendar. Clear the date to remove both date and time. Slots are 15 minutes apart. Blocks cannot overlap or span midnight.
+3. Choose **Finish task**. Enter the result and correct the minutes if needed. For unscheduled tasks, **Completed on** defaults to today. Saving an achievement records those minutes once.
 4. Open **Weekly review** to compare scheduled and completed time by category from Monday through Sunday. Both count toward the task date, even if you record the result later. Unscheduled work adds completed minutes only.
 5. Search **Achievements** by task, goal or result and filter by category. Open an entry to edit it. Reopening or deleting a task removes its logged result.
 
-**⌘1**, **⌘2** and **⌘3** switch tabs. **⌘T** goes to today. **⌘,** opens the category editor. Use **All dates** in the sidebar for unscheduled tasks from other days.
+**⌘1**, **⌘2** and **⌘3** switch tabs. **⌘T** goes to today. **⌘,** opens the category editor. **All dates** includes undated tasks. **Today** shows only pending tasks assigned to today. Selecting another day changes the filter to that date.
+
+**Upgrading to 1.0.2** preserves dated blocks and achievements. Earlier versions automatically assigned a date to every list task. Those untimed tasks now start undated. Choose **Add date → Use previous date** to restore an old assignment. After saving changes, use 1.0.2 or later to open the updated planner format.
 
 ## Privacy and backup
 

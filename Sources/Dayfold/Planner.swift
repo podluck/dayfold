@@ -7,7 +7,8 @@ private let gutter: CGFloat = 66
 extension Store {
     private func dropTarget(_ entry: Entry, point: CGPoint) -> Entry? {
         if taskBounds.contains(point) {
-            return entry.start == nil ? nil : entry.placement(on: focus, at: nil)
+            guard entry.start != nil, let day = entry.day else { return nil }
+            return entry.placement(on: day, at: nil)
         }
         guard viewport.contains(point), gridBounds.contains(point) else { return nil }
         let fraction = (point.x - gridBounds.minX) / gridBounds.width
@@ -25,8 +26,8 @@ extension Store {
             }
             .onEnded { value in
                 self.landing = nil
-                if let target = self.dropTarget(item, point: value.location) {
-                    self.move(item, to: target.day, at: target.start)
+                if let target = self.dropTarget(item, point: value.location), let day = target.day {
+                    self.move(item, to: day, at: target.start)
                 }
             }
     }
@@ -245,13 +246,13 @@ struct TaskMenu: View {
         Button("Edit task…") { store.modal = .task(entry) }
         if entry.achievement == nil {
             Button("Finish task…") { store.modal = .task(entry, finish: true) }
-            if entry.start != nil {
-                Button("Return to task list") { store.move(entry, to: entry.day, at: nil) }
+            if let day = entry.scheduledDay {
+                Button("Return to task list") { store.move(entry, to: day, at: nil) }
             }
         }
         Button("Duplicate…") {
             store.modal = .task(Entry(entry.title, goal: entry.goal, category: entry.categoryID,
-                                      day: entry.day, minutes: entry.minutes))
+                                      minutes: entry.minutes))
         }
     }
 }

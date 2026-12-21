@@ -173,7 +173,8 @@ extension Plan {
         var copy = self
         copy.entries = entries.filter { task in
             if task.start == nil { return task.achievement == nil }
-            return task.day >= start && task.day <= end
+            guard let day = task.day else { return false }
+            return day >= start && day <= end
         }
         return copy
     }

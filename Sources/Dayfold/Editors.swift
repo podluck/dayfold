@@ -5,6 +5,8 @@ struct TaskEditor: View {
     @EnvironmentObject var store: Store
     @Environment(\.dismiss) private var dismiss
     @LocalState private var draft: Entry
+    @LocalState private var choosingDate = false
+    @LocalState private var completionDate: Day?
     @LocalState private var finishing: Bool
     @LocalState private var result: String
     @LocalState private var actual: String
@@ -18,6 +20,7 @@ struct TaskEditor: View {
 
     init(entry: Entry, finish: Bool) {
         _draft = LocalState(initialValue: entry)
+        _completionDate = LocalState(initialValue: entry.achievement == nil ? nil : entry.day)
         _finishing = LocalState(initialValue: finish || entry.achievement != nil)
         _result = LocalState(initialValue: entry.achievement?.result ?? "")
         _actual = LocalState(initialValue: String(entry.achievement?.minutes ?? entry.minutes))
@@ -46,26 +49,15 @@ struct TaskEditor: View {
             HStack(alignment: .top, spacing: 20) {
                 field("Category") {
                     HStack(spacing: 5) {
-                        Circle().fill(store.plan.category(draft.categoryID).swatch.solid).frame(width: 11, height: 11)
+                        let groups = store.taskCategories
+                        let group = groups.first { $0.id == draft.categoryID }
+                        Circle().fill(group?.swatch.solid ?? Color.muted).frame(width: 11, height: 11)
                         Picker("Category", selection: $draft.categoryID) {
-                            ForEach(store.plan.categories) { group in Text(group.name).tag(group.id) }
+                            ForEach(groups) { group in Text(group.name).tag(group.id) }
                         }.labelsHidden().frame(width: 158)
                     }
                 }
-                field("Date") {
-                    DatePicker("Date", selection: Binding(get: { draft.day.date },
-                                                          set: { draft.day = Day($0) }),
-                               displayedComponents: .date).labelsHidden()
-                }
-            }
-            HStack(alignment: .top, spacing: 20) {
-                field("Start") {
-                    Picker("Start", selection: $draft.start) {
-                        Text("Unscheduled").tag(nil as Int?)
-                        ForEach(0..<96, id: \.self) { i in Text(clockTime(i * 15)).tag(Optional(i * 15)) }
-                    }.frame(width: 174).labelsHidden()
-                }
-                field("Planned time") {
+                field("Duration") {
                     HStack {
                         Stepper(value: $draft.minutes, in: 15...1440, step: 15) {
                             Text(duration(draft.minutes)).monospacedDigit().frame(minWidth: 64, alignment: .leading)
@@ -75,6 +67,41 @@ struct TaskEditor: View {
                                 Button(duration(i)) { draft.minutes = i }
                             }
                         }.fixedSize()
+                    }
+                }
+            }
+            HStack(alignment: .top, spacing: 20) {
+                if finishing && draft.start == nil {
+                    field("Completed on") {
+                        datePicker("Completed on", day: $completionDate, fallback: store.today)
+                    }
+                } else {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("Date").font(.system(size: 13, weight: .medium))
+                        HStack(spacing: 4) {
+                            if let day = draft.day {
+                                datePicker("Date", day: $draft.day, fallback: day)
+                                Button { draft.clearDate() } label: {
+                                    Image(systemName: "xmark.circle").frame(width: 16)
+                                }
+                                .buttonStyle(ActionStyle(flat: true))
+                                .help("Clear date and time").accessibilityLabel("Clear date and time")
+                            } else {
+                                Button { choosingDate = true } label: {
+                                    Label("Add date", systemImage: "calendar")
+                                }
+                                .buttonStyle(ActionStyle())
+                                .popover(isPresented: $choosingDate) { dateChoices }
+                            }
+                        }.frame(width: 174, height: 30, alignment: .leading)
+                    }
+                    if draft.day != nil {
+                        field("Start") {
+                            Picker("Start", selection: $draft.start) {
+                                Text("No time").tag(nil as Int?)
+                                ForEach(0..<96, id: \.self) { i in Text(clockTime(i * 15)).tag(Optional(i * 15)) }
+                            }.frame(width: 174, height: 30).labelsHidden()
+                        }
                     }
                 }
             }
@@ -132,18 +159,41 @@ struct TaskEditor: View {
         }
     }
 
+    private var dateChoices: some View {
+        VStack(spacing: 10) {
+            MonthGrid(anchor: store.focus, selected: nil, today: store.today, select: chooseDay)
+            Rule()
+            HStack {
+                Button("Today") { chooseDay(store.today) }
+                Button("Tomorrow") { chooseDay(store.today.adding(1)) }
+            }.buttonStyle(ActionStyle())
+            if let previous = draft.previousListDay {
+                Button("Use previous date · " + previous.label("d MMM yyyy")) { chooseDay(previous) }
+                    .buttonStyle(ActionStyle(flat: true))
+            }
+        }.frame(width: 238).padding(16).background(Color.paper)
+    }
+
+    private func chooseDay(_ day: Day) {
+        choosingDate = false
+        draft.day = day
+    }
+
+    private func datePicker(_ label: String, day: Binding<Day?>, fallback: Day) -> some View {
+        DatePicker(label, selection: Binding(get: { (day.wrappedValue ?? fallback).date },
+                                            set: { day.wrappedValue = Day($0) }),
+                   displayedComponents: .date).labelsHidden()
+    }
+
     private func save(reopening: Bool = false) {
         var item = draft
         if reopening {
-            item.achievement = nil
+            item.reopen()
         } else if finishing {
-            item.achievement = Achievement(result: result, minutes: Int(actual.trimmed) ?? 0,
-                                           logged: item.achievement?.logged ?? Date())
+            item.finish(result: result, minutes: Int(actual.trimmed) ?? 0, on: completionDate ?? store.today)
         }
         do {
-            try store.update { try $0.save(item) }
-            store.focus = item.day
-            if !existing || reopening { store.tab = .planner }
+            try store.saveTask(item, reopening: reopening)
             dismiss()
         } catch { self.error = error.localizedDescription }
     }

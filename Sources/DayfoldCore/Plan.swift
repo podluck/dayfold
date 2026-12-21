@@ -19,6 +19,8 @@ public struct Achievement: Codable, Equatable {
     public var result: String
     public var minutes: Int
     public var logged: Date
+    // Keep an untimed task’s original date for reopening.
+    public var listDay: Day?
 
     public init(result: String, minutes: Int, logged: Date = Date()) {
         self.result = result
@@ -32,12 +34,18 @@ public struct Entry: Identifiable, Codable, Equatable {
     public var title: String
     public var goal: String
     public var categoryID: UUID
-    public var day: Day
+    // A date alone puts a task in the day's list. Only a start places a block.
+    public var day: Day?
+    // Earlier versions assigned every list task a date, even if none was chosen.
+    public internal(set) var previousListDay: Day?
     public var start: Int?
     public var minutes: Int
     public var achievement: Achievement?
 
-    public init(_ title: String, goal: String = "", category: UUID, day: Day,
+    public var scheduledDay: Day? { start == nil ? nil : day }
+    public var isPending: Bool { start == nil && achievement == nil }
+
+    public init(_ title: String, goal: String = "", category: UUID, day: Day? = nil,
                 start: Int? = nil, minutes: Int = 60) {
         self.title = title
         self.goal = goal
@@ -57,6 +65,27 @@ public struct Entry: Identifiable, Codable, Equatable {
         copy.day = date
         copy.start = minute
         return copy
+    }
+
+    public mutating func clearDate() {
+        start = nil
+        day = nil
+        previousListDay = nil
+    }
+
+    public mutating func finish(result: String, minutes: Int, on completionDay: Day) {
+        var log = Achievement(result: result, minutes: minutes, logged: achievement?.logged ?? Date())
+        if start == nil {
+            log.listDay = achievement == nil ? day : achievement?.listDay
+            day = completionDay
+        }
+        achievement = log
+    }
+
+    public mutating func reopen() {
+        guard let log = achievement else { return }
+        if start == nil { day = log.listDay }
+        achievement = nil
     }
 
     public static func snapped(_ minute: Double) -> Int {
@@ -86,7 +115,7 @@ public struct Totals: Equatable {
 }
 
 public struct Plan: Codable, Equatable {
-    public private(set) var version = 1
+    public private(set) var version = 2
     public internal(set) var categories: [Category] = [
         Category("Work", .blue), Category("Outdoors", .leaf),
         Category("Study", .lilac), Category("Personal", .apricot)
@@ -102,12 +131,15 @@ public struct Plan: Codable, Equatable {
     public func week(containing date: Day) -> [Entry] {
         let start = date.monday
         let end = start.adding(7)
-        return entries.filter { $0.day >= start && $0.day < end }
+        return entries.filter { entry in
+            guard let day = entry.day else { return false }
+            return day >= start && day < end
+        }
     }
 
     public var log: [Entry] {
         entries.filter { $0.achievement != nil }.sorted {
-            if $0.day != $1.day { return $0.day > $1.day }
+            if let lhs = $0.day, let rhs = $1.day, lhs != rhs { return lhs > rhs }
             return $0.achievement!.logged > $1.achievement!.logged
         }
     }
@@ -129,6 +161,9 @@ public struct Plan: Codable, Equatable {
         guard (15...1440).contains(entry.minutes), entry.minutes % 15 == 0 else {
             throw PlanError("Use a duration in 15-minute steps, up to 24 hours.")
         }
+        if entry.day == nil && !entry.isPending {
+            throw PlanError("Choose a date for the time block or achievement.")
+        }
         if let start = entry.start {
             guard start >= 0, start <= 1440 - entry.minutes, start % 15 == 0 else {
                 throw PlanError("This block needs to finish by midnight. Try an earlier time or a shorter block.")
@@ -145,6 +180,7 @@ public struct Plan: Codable, Equatable {
 
     public mutating func save(_ entry: Entry) throws {
         var item = entry
+        if item.day != nil { item.previousListDay = nil }
         item.title = item.title.trimmed
         item.goal = item.goal.trimmed
         if let result = item.achievement?.result { item.achievement?.result = result.trimmed }
@@ -188,15 +224,30 @@ public struct Plan: Codable, Equatable {
     }
 
     func validated() throws -> Plan {
-        let plan = self
-        guard plan.version == 1, !plan.categories.isEmpty,
+        var plan = self
+        guard (1...2).contains(plan.version), !plan.categories.isEmpty,
               Set(plan.categories.map(\.id)).count == plan.categories.count,
               Set(plan.entries.map(\.id)).count == plan.entries.count else {
             throw PlanError("Unrecognized planner file.")
         }
+        if plan.version == 1 {
+            for index in plan.entries.indices {
+                guard let day = plan.entries[index].day else { throw PlanError("Missing date in older planner file.") }
+                if plan.entries[index].isPending {
+                    plan.entries[index].previousListDay = day
+                    plan.entries[index].day = nil
+                }
+            }
+            plan.version = 2
+        }
         for item in plan.entries {
-            guard (1...9999).contains(item.day.year), (1...12).contains(item.day.month),
-                  (1...31).contains(item.day.day), Day(item.day.date) == item.day else {
+            for date in [item.day, item.previousListDay, item.achievement?.listDay].compactMap({ $0 }) {
+                guard (1...9999).contains(date.year), (1...12).contains(date.month),
+                      (1...31).contains(date.day), Day(date.date) == date else {
+                    throw PlanError("Invalid date in planner file.")
+                }
+            }
+            if item.previousListDay != nil && item.day != nil {
                 throw PlanError("Invalid date in planner file.")
             }
             try plan.validate(item)

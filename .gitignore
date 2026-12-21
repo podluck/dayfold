@@ -10,6 +10,8 @@ xcuserdata/
 *.db*
 *.log
 *.json
+*.jsonl
+Backups/
 !/.impeccable/design.json
 !/.impeccable/live/config.json
 *.zip

@@ -32,7 +32,7 @@ final class Store: ObservableObject {
     @Published var modal: Sheet?
     @Published var message: String?
     @Published var now: Date
-    @Published var showAll = false
+    @Published var showAll = true
     @Published var scrollRequest = 0
     @Published var landing: Entry?
     var gridBounds = CGRect.zero
@@ -126,10 +126,46 @@ final class Store: ObservableObject {
         backUp()
     }
 
+    // Offer a neutral category without modifying an existing plan on launch or Cancel.
+    private var uncategorized = DayfoldCore.Category("Uncategorized", .slate)
+    var taskCategories: [DayfoldCore.Category] {
+        let groups = plan.categories
+        let match = groups.first { $0.name.localizedCaseInsensitiveCompare(uncategorized.name) == .orderedSame }
+        let first = match ?? uncategorized
+        return [first] + groups.filter { $0.id != first.id }
+    }
+
+    var pending: [Entry] {
+        plan.entries.filter { $0.isPending && (showAll || $0.day == focus) }
+            .sorted { lhs, rhs in
+                switch (lhs.day, rhs.day) {
+                case let (a?, b?): return a < b
+                case (nil, .some): return true
+                default: return false
+                }
+            }
+    }
+
     func add(on day: Day? = nil, at start: Int? = nil) {
         let minutes = min(60, 1440 - (start ?? 0))
-        modal = .task(Entry("", category: plan.categories[0].id, day: day ?? focus,
+        modal = .task(Entry("", category: taskCategories[0].id, day: day,
                             start: start, minutes: minutes))
+    }
+
+    func saveTask(_ item: Entry, reopening: Bool = false) throws {
+        let previous = plan.entries.first { $0.id == item.id }
+        let addCategory = item.categoryID == uncategorized.id
+        try update { plan in
+            if addCategory { try plan.saveCategory(uncategorized) }
+            try plan.save(item)
+        }
+        // The saved category can now be renamed independently of the default choice.
+        if addCategory { uncategorized = DayfoldCore.Category("Uncategorized", .slate) }
+        // Only a new or explicitly moved calendar block should navigate the planner.
+        if let day = item.scheduledDay, day != previous?.scheduledDay {
+            focus = day
+        }
+        if previous == nil || reopening { tab = .planner }
     }
 
     var days: [Day] { singleDay ? [focus] : focus.week }
@@ -137,8 +173,7 @@ final class Store: ObservableObject {
     func move(_ item: Entry, to day: Day, at minute: Int?) {
         guard item.achievement == nil else { return }
         do {
-            try update { try $0.save(item.placement(on: day, at: minute)) }
-            focus = day
+            try saveTask(item.placement(on: day, at: minute))
         } catch { message = error.localizedDescription }
     }
 

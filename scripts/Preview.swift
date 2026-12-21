@@ -8,10 +8,10 @@ struct Preview {
         let date = Day.calendar.date(from: DateComponents(year: 2026, month: 6, day: 10, hour: 11, minute: 40))!
         let week = Day(date).week
         var plan = Plan()
-        func task(_ title: String, _ goal: String, _ group: Int, _ day: Int, _ at: Int?, _ minutes: Int, _ result: String? = nil, _ spent: Int? = nil) throws {
+        func task(_ title: String, _ goal: String, _ group: Int, _ day: Int?, _ at: Int?, _ minutes: Int, _ result: String? = nil, _ spent: Int? = nil) throws {
             var item = Entry(title, goal: goal, category: plan.categories[group].id,
-                             day: week[day], start: at, minutes: minutes)
-            if let result {
+                             day: day.map { week[$0] }, start: at, minutes: minutes)
+            if let result, let day {
                 item.achievement = Achievement(result: result, minutes: spent ?? minutes,
                                                logged: week[day].date.addingTimeInterval(Double(at ?? 0) * 60))
             }
@@ -38,9 +38,9 @@ struct Preview {
         try task("Garden", "Plant fresh herbs", 1, 5, 810, 105)
         try task("Trail walk", "Take the forest route", 1, 6, 525, 120)
         try task("Sketchbook", "Draw two street scenes", 3, 6, 750, 90)
-        try task("Review captions", "Finish the picture credits", 0, 2, nil, 45)
-        try task("Vocabulary cards", "Add twenty new words", 2, 2, nil, 30)
-        try task("Pick up film", "Collect the new prints", 3, 2, nil, 30)
+        try task("Review captions", "Finish the picture credits", 0, nil, nil, 45)
+        try task("Vocabulary cards", "Add twenty new words", 2, nil, nil, 30)
+        try task("Pick up film", "Collect the new prints", 3, nil, nil, 30)
         try task("Evening ride", "Cycle the canal path", 1, 2, nil, 60)
         return Store(file: nil, initial: plan, date: date)
     }

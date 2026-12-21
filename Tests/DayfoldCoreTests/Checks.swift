@@ -56,6 +56,30 @@ struct Checks {
         try plan.write(to: url)
         let recovered = try Plan.load(from: url)
         assert(plan == recovered)
+        // Simulate v1 data with a pending list task, calendar blocks and results.
+        var old = try JSONSerialization.jsonObject(with: JSONEncoder().encode(plan)) as! [String: Any]
+        old["version"] = 1
+        try JSONSerialization.data(withJSONObject: old).write(to: url)
+        var upgraded = try Plan.load(from: url)
+        let pending = upgraded.entries.first { $0.id == b.id }!
+        assert(pending.day == nil && pending.previousListDay == date)
+        assert(upgraded.log == plan.log)
+        assert(upgraded.entries.filter { !$0.isPending } == plan.entries.filter { !$0.isPending })
+        let undated = Entry("Inbox", goal: "Make a start", category: category)
+        try upgraded.save(undated)
+        rejects { try upgraded.save(Entry("Block", goal: "Invalid", category: category, start: 540)) }
+        var invalidLog = undated
+        invalidLog.achievement = Achievement(result: "Test", minutes: 5)
+        rejects { try upgraded.save(invalidLog) }
+        try upgraded.write(to: url)
+        let roundTrip = try Plan.load(from: url)
+        assert(roundTrip == upgraded && roundTrip.entries.contains(undated))
+        try upgraded.save(pending.placement(on: date, at: nil))
+        let dated = upgraded.entries.first { $0.id == b.id }!
+        assert(dated.day == date && dated.previousListDay == nil)
+        try upgraded.write(to: url)
+        let savedDates = try Plan.load(from: url)
+        assert(savedDates == upgraded)
         plan.delete(c.id)
         assert(plan.log.count == 1)
         try Data("damaged".utf8).write(to: url)

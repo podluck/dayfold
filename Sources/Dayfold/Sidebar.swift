@@ -1,19 +1,17 @@
 import SwiftUI
 import DayfoldCore
 
-struct Sidebar: View {
-    @EnvironmentObject var store: Store
-    var target: Bool { store.landing != nil && store.landing?.start == nil }
+struct MonthGrid: View {
+    let anchor: Day
+    let selected: Day?
+    let today: Day
+    var pending: Set<Day> = []
+    let select: (Day) -> Void
     @LocalState private var month: Day?
-    var pending: [Entry] {
-        store.plan.entries.filter {
-            $0.achievement == nil && $0.start == nil && (store.showAll || $0.day == store.focus)
-        }.sorted { $0.day < $1.day }
-    }
 
     var body: some View {
         VStack(spacing: 0) {
-            let shown = month ?? store.focus
+            let shown = month ?? anchor
             HStack {
                 Text(shown.label("MMMM yyyy")).font(.heading(16))
                 Spacer()
@@ -25,42 +23,77 @@ struct Sidebar: View {
                         .foregroundStyle(Color.muted).frame(height: 21)
                 }
                 ForEach(shown.monthGrid) { day in
-                    MonthDay(day: day, selected: day == store.focus, today: day == store.today,
+                    MonthDay(day: day, selected: day == selected, today: day == today,
                              outside: day.month != shown.month,
-                             pending: store.plan.entries.contains { $0.day == day && $0.start == nil && $0.achievement == nil }) {
-                        store.focus = day
+                             pending: pending.contains(day)) {
+                        select(day)
                         month = nil
                     }
                 }
             }
-        }.padding(.horizontal, 20).padding(.top, 16).padding(.bottom, 16)
-        .onChange(of: store.focus) { month = nil }
-        .onChange(of: store.scrollRequest) { month = nil }
+        }
+        .onChange(of: anchor) { month = nil }
+    }
+}
+
+struct Sidebar: View {
+    @EnvironmentObject var store: Store
+    var target: Bool { store.landing != nil && store.landing?.start == nil }
+    @LocalState private var hoveringAdd = false
+    var body: some View {
+        MonthGrid(anchor: store.focus, selected: store.focus, today: store.today,
+                  pending: Set(store.plan.entries.filter(\.isPending).compactMap(\.day))) {
+            store.focus = $0
+        }
+        .id(store.scrollRequest)
+        .padding(.horizontal, 20).padding(.vertical, 16)
         Rule()
         VStack(spacing: 0) {
-            HStack {
+            HStack(spacing: 4) {
                 Text("Task list").font(.heading(18))
+                Button { store.add() } label: {
+                    Image(systemName: "plus")
+                        .font(.system(size: 12, weight: .medium))
+                        .foregroundStyle(Color.pine)
+                        .frame(width: 22, height: 22)
+                        .background(Color.sage, in: Circle())
+                        .brightness(hoveringAdd ? -0.045 : 0)
+                        .frame(width: 30, height: 30)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .onHover { hoveringAdd = $0 }
+                .accessibilityLabel("Add task to list")
+                .help("New task (⌘N)")
                 Spacer()
                 Picker("Show tasks", selection: $store.showAll) {
                     Text(store.focus == store.today ? "Today" : store.focus.label("d MMM")).tag(false)
                     Text("All dates").tag(true)
                 }.labelsHidden().frame(width: 100).controlSize(.small)
-            }.padding(.horizontal, 20).padding(.top, 20)
+                    .help("All dates includes undated tasks. Choose a day to see only tasks assigned to it.")
+            }.padding(.horizontal, 20).padding(.top, 16)
             HStack {
-                Text("Drag a task onto the calendar.").font(.system(size: 12)).foregroundStyle(Color.muted)
+                Text(store.showAll ? "Drag a task onto the calendar." : "Undated tasks are in All dates.")
+                    .font(.system(size: 12)).foregroundStyle(Color.muted)
                 Spacer()
             }.padding(.horizontal, 20).padding(.top, 6).padding(.bottom, 13)
 
             ScrollView {
+                let pending = store.pending
                 LazyVStack(spacing: 0) {
                     ForEach(pending) { entry in
                         PendingRow(entry: entry)
                         Rule()
                     }
                     if pending.isEmpty {
-                        Button { store.add() } label: {
-                            Label("Add a task", systemImage: "plus").frame(maxWidth: .infinity, minHeight: 34)
-                        }.buttonStyle(ActionStyle())
+                        if store.showAll {
+                            Button { store.add() } label: {
+                                Label("Add a task", systemImage: "plus").frame(maxWidth: .infinity, minHeight: 34)
+                            }.buttonStyle(ActionStyle())
+                        } else {
+                            Text("No tasks for this day.").foregroundStyle(Color.muted).padding(.bottom, 6)
+                            Button("Show all dates") { store.showAll = true }.buttonStyle(ActionStyle())
+                        }
                     }
                 }.padding(.horizontal, 17)
             }
@@ -126,8 +159,10 @@ struct PendingRow: View {
                 HStack(spacing: 5) {
                     Circle().fill(category.swatch.solid).frame(width: 8, height: 8)
                     Text(category.name).lineLimit(1)
-                    if store.showAll { Text(entry.day.label("d MMM")).fixedSize() }
                     Spacer(minLength: 0)
+                    if store.showAll, let day = entry.day {
+                        Text(day == store.today ? "Today" : day.label("d MMM")).fixedSize()
+                    }
                     Text(duration(entry.minutes)).fixedSize()
                 }.font(.system(size: 12)).foregroundStyle(Color.muted)
             }

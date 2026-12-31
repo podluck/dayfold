@@ -71,3 +71,28 @@ scripts/compile.sh "$(uname -m)" preview
 ```
 
 The renderer writes PNGs to `.impeccable/review/` and never opens a planner file. The guide uses `week.png`, `weekly.png` and `priorities.png` from that folder. The sunrise icon comes from [the icon script](scripts/Icon.swift).
+
+## Publishing safely
+
+Install the checks in each clone and reinstall after updating the checker. The installer uses only the local Git configuration and stops if other hooks would be replaced. The checks use Python 3 and its standard library.
+
+~~~sh
+scripts/install-privacy-hooks.sh
+git dayfold-commit -m "Describe the change"
+git push
+~~~
+
+Use Dayfold or your public GitHub login as the author with your GitHub no-reply address. The commit alias sets UTC. The pre-commit check reads the staged tree, and the pre-push check reads every commit reachable from the outgoing refs, including earlier versions of deleted files. If either check fails, review the indicated file or metadata before publishing. To check a clone manually, run the following.
+
+~~~sh
+python3 -B Tests/PrivacyChecks.py
+python3 -B scripts/privacy.py history
+~~~
+
+Use only the fictional preview renderer for screenshots. It converts the output to standard sRGB and omits display profiles and other metadata. Review the visible content yourself before staging it. Build downloads with the release script, which packages only the signed app files with fixed timestamps and no owner fields. Verify a ZIP with the following command.
+
+~~~sh
+python3 -B scripts/package.py dist/Dayfold-macOS.zip
+~~~
+
+GitHub Actions repeats the history checks after pushes and on pull requests. A fresh clone needs its own hook installation. Web uploads, other clients and skipped hooks can bypass local checks. Never publish live data or local screenshots.

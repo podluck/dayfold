@@ -1,6 +1,9 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
+export TZ=UTC
+python3 -B scripts/privacy.py history
+python3 -B scripts/privacy.py files docs/*.png
 mkdir -p .build/Dayfold.iconset dist
 export CLANG_MODULE_CACHE_PATH="$PWD/.build/clang"
 scripts/compile.sh "$(uname -m)" test
@@ -21,7 +24,7 @@ if LC_ALL=C grep -aq '/Users/' "$binary"; then
 fi
 codesign --force --sign - --timestamp=none "$app"
 codesign --verify --deep --strict --verbose=2 "$app"
-ditto -c -k --norsrc --keepParent "$app" "$stage/Dayfold-macOS.zip"
+python3 -B scripts/package.py "$stage/Dayfold-macOS.zip" --app "$app"
 if [[ -e dist/Dayfold.app ]]; then mv dist/Dayfold.app "$stage/previous.app"; fi
 mv "$app" "$stage/Dayfold-macOS.zip" dist/
 (cd dist && shasum -a 256 Dayfold-macOS.zip > SHA256SUMS.txt && cat SHA256SUMS.txt)

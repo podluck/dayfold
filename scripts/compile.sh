@@ -11,7 +11,7 @@ swiftc "${flags[@]}" -O -module-name DayfoldCore -emit-module -emit-module-path 
     -emit-object Sources/DayfoldCore/*.swift -o "$out/Core.o"
 case "${2:-app}" in
     preview)
-        swiftc "${flags[@]}" -I "$out" -D PREVIEW Sources/Dayfold/*.swift scripts/Preview.swift "$out/Core.o" -o "$out/Preview" ;;
+        swiftc "${flags[@]}" -I "$out" -D PREVIEW Sources/Dayfold/*.swift scripts/Preview.swift scripts/PreviewPNG.swift "$out/Core.o" -o "$out/Preview" ;;
     test)
         swiftc "${flags[@]}" -I "$out" Tests/DayfoldCoreTests/*.swift "$out/Core.o" -o "$out/Checks"
         "$out/Checks"

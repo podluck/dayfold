@@ -68,7 +68,8 @@ struct Preview {
             view.layoutSubtreeIfNeeded()
             let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds)!
             view.cacheDisplay(in: view.bounds, to: rep)
-            let data = rep.representation(using: .png, properties: [:])!
+            guard let image = rep.cgImage else { throw CocoaError(.fileWriteUnknown) }
+            let data = try publicPreviewPNG(image)
             try data.write(to: dir.appending(path: name + ".png"))
         }
         try capture("week")

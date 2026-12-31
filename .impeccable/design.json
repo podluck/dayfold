@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-18T09:08:13Z",
+  "generatedAt": "2026-12-31T00:28:40Z",
   "title": "Design System: Dayfold",
   "extensions": {
     "colorMeta": {
@@ -582,7 +582,7 @@
     "typographyMeta": {
       "display": {
         "displayName": "Display",
-        "purpose": "Weekly scheduled duration."
+        "purpose": "Weekly scheduled duration, counting shared minutes once."
       },
       "headline": {
         "displayName": "Headline",
@@ -622,7 +622,7 @@
       },
       "time": {
         "displayName": "Time",
-        "purpose": "Hours and block time ranges."
+        "purpose": "Clock times and block ranges. Narrow blocks show only the start time when it fits."
       },
       "guide-display": {
         "displayName": "Guide display",
@@ -710,6 +710,14 @@
       "description": "A 90-minute block with a category footer.",
       "html": "<button class=\"ds-block\"><span>Print proofs</span><small>09:00–10:30</small><small>Work</small></button>",
       "css": ".ds-block{display:flex;flex-direction:column;align-items:flex-start;gap:4px;background:#E9EFF6;color:#415B76;border:0;border-radius:7px;width:129px;height:106px;padding:6px 7px;font:500 13px -apple-system, system-ui, sans-serif;position:relative}.ds-block small{font-size:11px;font-weight:400;font-variant-numeric:tabular-nums}.ds-block small:last-child{margin-top:auto}.ds-block small:last-child:before{display:inline-block;content:\"\";width:7px;height:7px;background:#7490B1;border-radius:50%;margin-right:5px}.ds-block:hover{outline:1px solid #7490B1;outline-offset:-1px}.ds-block:focus-visible{outline:auto}"
+    },
+    {
+      "name": "Overlapping tasks",
+      "kind": "custom",
+      "refersTo": "time-block-compact",
+      "description": "Two tasks share a calendar column. The shorter task starts 30 minutes later. Hover for the full time range and category.",
+      "html": "<div class=\"ds-parallel\" role=\"group\" aria-label=\"Overlapping tasks\"><button type=\"button\" class=\"ds-layout\" title=\"Page layouts · Work · 09:00–11:15\" aria-label=\"Page layouts, Work, 09:00–11:15\">Page layouts<small>09:00</small></button><button type=\"button\" class=\"ds-lesson\" title=\"Italian · Study · 09:30–10:00\" aria-label=\"Italian, Study, 09:30–10:00\">Italian<small>09:30</small></button></div>",
+      "css": ".ds-parallel{display:grid;grid-template-columns:repeat(2,63px);gap:3px;padding:1px 3px;align-items:start}.ds-parallel button{box-sizing:border-box;display:flex;flex-direction:column;align-items:flex-start;gap:1px;font:500 12px/14px -apple-system,system-ui,sans-serif;text-align:left;border:0;border-radius:4px;padding:4px;cursor:pointer}.ds-parallel small{font-size:11px;font-weight:400;font-variant-numeric:tabular-nums}.ds-parallel .ds-layout{height:160px;background:#E9EFF6;color:#415B76;--edge:#7490B1}.ds-parallel .ds-lesson{height:34px;margin-top:36px;padding:1px 4px;background:#F1ECF7;color:#65547A;--edge:#9986B2}.ds-parallel button:hover{outline:1px solid var(--edge);outline-offset:-1px}.ds-parallel button:focus-visible{outline:auto}"
     },
     {
       "name": "Preview navigation",

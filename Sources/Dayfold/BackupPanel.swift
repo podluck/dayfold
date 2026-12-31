@@ -19,9 +19,7 @@ struct BackupPanel: View {
                 }.buttonStyle(ActionStyle())
             }
             Text("Calendar").font(.heading(17))
-            Text("Today, 14 days either side and all unscheduled tasks. The previous snapshot is kept for recovery. Your working calendar stays intact.")
-            Text("Achievements").font(.heading(17))
-            Text("A separate history keeps every result, including earlier versions of edited or removed entries.")
+            Text("Blocks and priorities that fall within 14 days either side of today, plus all unscheduled tasks. The previous snapshot is kept for recovery.")
             if let date = store.lastBackup {
                 Text("Local snapshot saved \(date.formatted(date: .abbreviated, time: .shortened))")
                     .foregroundStyle(Color.muted)
@@ -91,19 +89,20 @@ struct BackupPanel: View {
     private func chooseSource() {
         let picker = NSOpenPanel()
         picker.directoryURL = store.backups?.folder
-        picker.message = "Choose Calendar.json or Previous.json with Achievements.jsonl beside it. Choose Achievements.jsonl alone to recover results only."
+        picker.message = "Choose Calendar.json or Previous.json."
         picker.prompt = "Preview"
         guard picker.runModal() == .OK, let file = picker.url else { return }
         do {
             let backup = try Backups.recover(file)
             let current = Set(store.plan.entries.map(\.id))
             let missing = backup.entries.filter { !current.contains($0.id) }
-            let count = missing.filter { $0.achievement != nil }.count
-            guard !missing.isEmpty || store.loadFailed else {
-                problem = "No missing tasks or results in this backup."
+            let priorityIDs = Set(store.plan.priorities.map(\.id))
+            let priorityCount = backup.priorities.filter { !priorityIDs.contains($0.id) }.count
+            guard !missing.isEmpty || priorityCount > 0 || store.loadFailed else {
+                problem = "No missing tasks or priorities in this backup."
                 return
             }
-            summary = "\(missing.count) tasks, including \(count) achievements, will be restored. Existing tasks keep their edits. Conflicting blocks return to the task list."
+            summary = "\(missing.count) tasks and \(priorityCount) priorities will be restored.\n\nExisting items keep their edits. Restored blocks keep their times, including overlaps."
             problem = nil
             candidate = backup
         } catch { problem = error.localizedDescription }

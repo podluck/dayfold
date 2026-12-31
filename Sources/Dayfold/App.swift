@@ -21,6 +21,8 @@ struct DayfoldApp: App {
             CommandGroup(replacing: .newItem) {
                 Button("New Task") { store.add() }.keyboardShortcut("n")
                     .disabled(store.modal != nil)
+                Button("New Priority") { store.addPriority() }.keyboardShortcut("n", modifiers: [.command, .shift])
+                    .disabled(store.modal != nil)
             }
             CommandGroup(after: .saveItem) {
                 Button("Backups…") { store.modal = .backups }
@@ -55,23 +57,27 @@ struct Root: View {
                     ForEach(SectionTab.allCases, id: \.self) { tab in
                         NavButton(tab: tab, active: store.tab == tab) { store.tab = tab }
                     }
-                }
+                }.fixedSize()
                 Spacer()
                 if store.backupIssue != nil || store.loadFailed {
                     Button { store.modal = .backups } label: {
-                        Label("Check backup", systemImage: "exclamationmark.triangle")
-                    }.buttonStyle(ActionStyle(flat: true))
+                        ViewThatFits(in: .horizontal) {
+                            Label("Check backup", systemImage: "exclamationmark.triangle").fixedSize()
+                            Image(systemName: "exclamationmark.triangle")
+                        }
+                    }.buttonStyle(ActionStyle(flat: true)).padding(.trailing, 6)
+                        .help("Check backup").accessibilityLabel("Check backup")
                 }
                 Button { store.add() } label: {
                     Label("New task", systemImage: "plus")
                         .padding(.horizontal, 2).frame(height: 33)
-                }.buttonStyle(ActionStyle(primary: true)).help("New task (⌘N)")
+                }.buttonStyle(ActionStyle(primary: true)).fixedSize().help("New task (⌘N)")
             }.padding(.trailing, 22).frame(height: 58)
             Rule()
             switch store.tab {
             case .planner: Planner()
             case .weekly: Weekly()
-            case .log: Logbook()
+            case .priorities: Priorities()
             }
         }
         .background(Color.paper)
@@ -80,7 +86,8 @@ struct Root: View {
         .sheet(item: $store.modal) { sheet in
             Group {
                 switch sheet {
-                case let .task(entry, finish): TaskEditor(entry: entry, finish: finish)
+                case let .task(entry): TaskEditor(entry: entry)
+                case let .priority(priority): PriorityEditor(priority: priority)
                 case .categories: Categories()
                 case .backups: BackupPanel()
                 }

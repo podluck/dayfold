@@ -582,7 +582,7 @@
     "typographyMeta": {
       "display": {
         "displayName": "Display",
-        "purpose": "Weekly completed duration."
+        "purpose": "Weekly scheduled duration."
       },
       "headline": {
         "displayName": "Headline",
@@ -600,9 +600,9 @@
         "displayName": "Wordmark",
         "purpose": "App wordmark."
       },
-      "result": {
-        "displayName": "Result",
-        "purpose": "Written achievement."
+      "summary": {
+        "displayName": "Summary",
+        "purpose": "Weekly block count alongside the scheduled duration."
       },
       "body": {
         "displayName": "Body",
@@ -696,14 +696,6 @@
       "css": ".ds-flat{font:400 13px -apple-system, system-ui, sans-serif;min-height:30px;padding:0 7px;color:#454D49;background:transparent;border:0;border-radius:7px}.ds-flat:enabled:hover{background:#EFF1EB}.ds-flat:enabled:active{filter:brightness(.9)}.ds-flat:focus-visible{outline:auto}.ds-flat:disabled{opacity:.45}"
     },
     {
-      "name": "Search log",
-      "kind": "input",
-      "refersTo": "search",
-      "description": "Find a result or task in the log.",
-      "html": "<input class=\"ds-search\" aria-label=\"Search log\" placeholder=\"Search log\">",
-      "css": ".ds-search{font:400 13px -apple-system, system-ui, sans-serif;width:182px;color:#454D49;padding:4px 9px;accent-color:#526F61}.ds-search::placeholder{color:#666E67}.ds-search:hover{cursor:text}.ds-search:focus-visible{outline:auto}"
-    },
-    {
       "name": "Day selection",
       "kind": "chip",
       "refersTo": "month-selection",
@@ -717,14 +709,14 @@
       "refersTo": "time-block",
       "description": "A 90-minute block with a category footer.",
       "html": "<button class=\"ds-block\"><span>Print proofs</span><small>09:00–10:30</small><small>Work</small></button>",
-      "css": ".ds-block{display:flex;flex-direction:column;align-items:flex-start;gap:4px;background:#E9EFF6;color:#415B76;border:0;border-radius:7px;width:129px;height:106px;padding:6px 7px;font:500 13px -apple-system, system-ui, sans-serif;position:relative}.ds-block small{font-size:11px;font-weight:400;font-variant-numeric:tabular-nums}.ds-block small:last-child{margin-top:auto}.ds-block small:last-child:before{display:inline-block;content:\"\";width:7px;height:7px;background:#7490B1;border-radius:50%;margin-right:5px}.ds-block:hover{outline:1px solid #7490B1;outline-offset:-1px}.ds-block:hover:after{position:absolute;right:7px;top:7px;width:11px;height:11px;content:\"\";border-radius:50%;border:1px solid currentColor}.ds-block:focus-visible{outline:auto}"
+      "css": ".ds-block{display:flex;flex-direction:column;align-items:flex-start;gap:4px;background:#E9EFF6;color:#415B76;border:0;border-radius:7px;width:129px;height:106px;padding:6px 7px;font:500 13px -apple-system, system-ui, sans-serif;position:relative}.ds-block small{font-size:11px;font-weight:400;font-variant-numeric:tabular-nums}.ds-block small:last-child{margin-top:auto}.ds-block small:last-child:before{display:inline-block;content:\"\";width:7px;height:7px;background:#7490B1;border-radius:50%;margin-right:5px}.ds-block:hover{outline:1px solid #7490B1;outline-offset:-1px}.ds-block:focus-visible{outline:auto}"
     },
     {
       "name": "Preview navigation",
       "kind": "nav",
       "refersTo": "guide-switch",
       "description": "Mark the active app preview.",
-      "html": "<nav class=\"ds-switch\" aria-label=\"App previews\"><a href=\"#planner\" aria-current=\"true\">Planner</a><a href=\"#weekly\">Weekly review</a><a href=\"#log\">Achievements</a></nav>",
+      "html": "<nav class=\"ds-switch\" aria-label=\"App previews\"><a href=\"#planner\" aria-current=\"true\">Planner</a><a href=\"#weekly\">Weekly review</a><a href=\"#priorities\">Priorities</a></nav>",
       "css": ".ds-switch{display:flex;flex-wrap:wrap;gap:5px;font:400 14px/1.55 \"Helvetica Neue\",Helvetica,Arial,sans-serif}.ds-switch a{color:var(--pine,#355846);text-decoration:none;padding:8px 13px;border-radius:7px}.ds-switch a[aria-current],.ds-switch a:hover{background:var(--sage,#dce9df)}.ds-switch a:hover{color:#233e31}.ds-switch a:focus-visible{outline:2px solid var(--pine,#355846);outline-offset:5px}"
     },
     {
@@ -756,7 +748,7 @@
     "rules": [
       {
         "name": "The Category Rule",
-        "body": "Keep a task’s colour when it is finished. Add a check to show completion.",
+        "body": "Use each category’s colour consistently in the task list, on the calendar and in Weekly review.",
         "section": "colors"
       },
       {
@@ -767,7 +759,7 @@
     ],
     "dos": [
       "Do keep the same hour height when switching from a week to a single day.",
-      "Do pair coloured data with readable names, values or completion marks.",
+      "Do pair coloured data with readable names and values.",
       "Do use fictional examples in public previews."
     ],
     "donts": [

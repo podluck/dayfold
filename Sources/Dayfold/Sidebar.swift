@@ -50,7 +50,7 @@ struct Sidebar: View {
         Rule()
         VStack(spacing: 0) {
             HStack(spacing: 4) {
-                Text("Task list").font(.heading(18))
+                Text("Task list").font(.heading(18)).help("Drag a task onto the calendar.")
                 Button { store.add() } label: {
                     Image(systemName: "plus")
                         .font(.system(size: 12, weight: .medium))
@@ -66,17 +66,15 @@ struct Sidebar: View {
                 .accessibilityLabel("Add task to list")
                 .help("New task (⌘N)")
                 Spacer()
-                Picker("Show tasks", selection: $store.showAll) {
-                    Text(store.focus == store.today ? "Today" : store.focus.label("d MMM")).tag(false)
-                    Text("All dates").tag(true)
-                }.labelsHidden().frame(width: 100).controlSize(.small)
-                    .help("All dates includes undated tasks. Choose a day to see only tasks assigned to it.")
-            }.padding(.horizontal, 20).padding(.top, 16)
-            HStack {
-                Text(store.showAll ? "Drag a task onto the calendar." : "Undated tasks are in All dates.")
-                    .font(.system(size: 12)).foregroundStyle(Color.muted)
-                Spacer()
-            }.padding(.horizontal, 20).padding(.top, 6).padding(.bottom, 13)
+            }.padding(.horizontal, 20).padding(.top, 12)
+            Picker("Task list date", selection: $store.taskFilter) {
+                Text("Today").tag(TaskFilter.today)
+                Text("All dates").tag(TaskFilter.allDates)
+            }
+            .pickerStyle(.segmented).labelsHidden()
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 20).padding(.top, 6).padding(.bottom, 10)
+            .help("Today shows tasks dated today. All dates includes undated tasks.")
 
             ScrollView {
                 let pending = store.pending
@@ -86,13 +84,15 @@ struct Sidebar: View {
                         Rule()
                     }
                     if pending.isEmpty {
-                        if store.showAll {
+                        if store.taskFilter == .allDates {
                             Button { store.add() } label: {
                                 Label("Add a task", systemImage: "plus").frame(maxWidth: .infinity, minHeight: 34)
                             }.buttonStyle(ActionStyle())
                         } else {
-                            Text("No tasks for this day.").foregroundStyle(Color.muted).padding(.bottom, 6)
-                            Button("Show all dates") { store.showAll = true }.buttonStyle(ActionStyle())
+                            Text("No tasks for today.")
+                                .foregroundStyle(Color.muted)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(.horizontal, 4).padding(.top, 10)
                         }
                     }
                 }.padding(.horizontal, 17)
@@ -160,7 +160,7 @@ struct PendingRow: View {
                     Circle().fill(category.swatch.solid).frame(width: 8, height: 8)
                     Text(category.name).lineLimit(1)
                     Spacer(minLength: 0)
-                    if store.showAll, let day = entry.day {
+                    if store.taskFilter == .allDates, let day = entry.day {
                         Text(day == store.today ? "Today" : day.label("d MMM")).fixedSize()
                     }
                     Text(duration(entry.minutes)).fixedSize()
@@ -171,7 +171,7 @@ struct PendingRow: View {
         .background(hover ? Color.wash : .clear)
         .contentShape(Rectangle())
         .onHover { hover = $0 }
-        .help(entry.goal)
+        .help(entry.notes.isEmpty ? entry.title : entry.notes)
         .onTapGesture { store.modal = .task(entry) }
         .accessibilityElement(children: .combine)
         .accessibilityAction { store.modal = .task(entry) }

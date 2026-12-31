@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Dayfold is a native Mac planner. Drag tasks into your week, compare planned and completed time and keep a log of what you learn.">
+  <meta name="description" content="Dayfold is a native Mac planner. Drag tasks onto a weekly calendar, schedule overlapping blocks, set priorities and see scheduled time by category.">
   <title>Dayfold · A personal calendar for Mac</title>
   <link rel="icon" href="sunrise.png">
   <link rel="stylesheet" href="style.css">
@@ -22,26 +22,26 @@
     <div class="intro">
       <div>
         <h1>A calendar for your tasks.</h1>
-        <p>Drag tasks into your week. See where your time went and keep a record of what you learned along the way.</p>
+        <p>Drag tasks into your week. Schedule them side by side and see how much time you’ve planned for each activity.</p>
       </div>
       <div class="get">
-        <a class="download" href="https://github.com/podluck/dayfold/releases/download/v1.0.2/Dayfold-macOS.zip">
+        <a class="download" href="https://github.com/podluck/dayfold/releases/download/v1.3.0/Dayfold-macOS.zip">
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
           Download for Mac
         </a>
-        <span>v1.0.2 · macOS 14+ · Apple silicon &amp; Intel</span>
+        <span>v1.3.0 · macOS 14+ · Apple silicon &amp; Intel</span>
         <a href="#install">Unnotarized · First-open instructions</a>
       </div>
     </div>
     <figure>
       <a class="screen" href="week.png" aria-label="Open full-size planner screenshot">
-        <img id="preview" width="2560" height="1680" src="week.png" alt="A fictional week of colour-coded tasks with an unscheduled list beside the calendar.">
+        <img id="preview" width="2560" height="1680" src="week.png" alt="A sample week with a task list on the left and overlapping blocks for page layouts and Italian on Wednesday.">
       </a>
       <figcaption>
         <div class="switch" aria-label="App previews" role="group">
-          <a href="week.png" aria-current="true" data-alt="A fictional week of colour-coded tasks with an unscheduled list beside the calendar.">Planner</a>
-          <a href="weekly.png" data-alt="Planned and completed hours compared across four categories in a sample week.">Weekly review</a>
-          <a href="log.png" data-alt="Sample achievements grouped by day, with the time spent on each task.">Achievements</a>
+          <a href="week.png" aria-current="true" data-alt="A sample week with a task list on the left and overlapping blocks for page layouts and Italian on Wednesday.">Planner</a>
+          <a href="weekly.png" data-alt="Weekly review shows 31 scheduled hours across 21 blocks, with a breakdown by category.">Weekly review</a>
+          <a href="priorities.png" data-alt="Sample priorities with date ranges, upcoming reminders and a collapsed Past section.">Priorities</a>
         </div>
         <span>Example data · Select the image to enlarge</span>
       </figcaption>
@@ -51,32 +51,37 @@
       <h2>Install Dayfold</h2>
       <div>
         <p>Download the ZIP, double-click it in Finder and move Dayfold into Applications. Open Dayfold from there.</p>
-        <p><strong>This build is ad hoc signed and hasn’t been notarized by Apple.</strong> macOS may block the first launch. Check the <a href="https://github.com/podluck/dayfold/releases/tag/v1.0.2">1.0.2 release and SHA-256 checksum</a> before you open it.</p>
+        <p><strong>This build is ad hoc signed and hasn’t been notarized by Apple.</strong> macOS may block the first launch. Check the <a href="https://github.com/podluck/dayfold/releases/tag/v1.3.0">1.3.0 release and SHA-256 checksum</a> before you open it.</p>
         <p>If you trust this copy and macOS can’t verify the developer, try opening it once, then go to <strong>System Settings → Privacy &amp; Security</strong>. Look for Dayfold and choose <strong>Open Anyway</strong>. See <a href="https://support.apple.com/en-us/102445">Apple’s guidance</a> for details. Stop if macOS reports damage or malware.</p>
-        <p><strong>Updating from an earlier version?</strong> Quit Dayfold and replace the app in Applications. Your calendar blocks and achievements keep their dates. Older tasks without a time appear under <strong>All dates</strong>. To keep a previous list date, open the task and choose <strong>Add date → Use previous date</strong>.</p>
+        <p><strong>Updating from 1.0.2?</strong> Quit Dayfold and replace the app in Applications. Your calendar blocks stay in place and goals become notes. The new version removes the achievement log and the steps for finishing tasks. If you have saved results, Dayfold preserves the original plan as <strong>plan.before-1.2.json</strong> beside your planner file. Existing achievement journals stay on disk.</p>
+        <p>Use Dayfold 1.3.0 or later to open plans and backups with overlapping tasks.</p>
       </div>
     </section>
     <section id="guide">
       <h2>Your first week</h2>
       <ol>
         <li>
-          <h3>Give a task a goal</h3>
-          <p>Click the <strong>+</strong> beside <strong>Task list</strong> or press <kbd>⌘N</kbd>. Name the task, set a goal and choose a duration. For example, give yourself 45 minutes for Italian with the goal of ordering lunch from memory.</p>
-          <p>Use <strong>Categories</strong> in the lower left to name your own activities and choose their colours. Each gets its own row in the weekly review.</p>
+          <h3>Add a task</h3>
+          <p>Click <strong>+</strong> beside <strong>Task list</strong> or press <kbd>⌘N</kbd>. Type a title and press Return. You can add notes, set a duration or pick a category. Choose <strong>Categories</strong> in the lower left to name your activities and choose their colours.</p>
+          <p>New tasks start without a date. <strong>All dates</strong> shows every task still waiting for a time slot. <strong>Today</strong> shows only those dated today.</p>
         </li>
         <li>
-          <h3>Find a time</h3>
-          <p>New tasks start without a date. Keep ideas in <strong>All dates</strong> until you’re ready to plan. Choose <strong>Add date</strong> to pick a day and reveal <strong>Start</strong>. Leave it at <strong>No time</strong> to keep the task in the list. The <strong>Today</strong> filter shows only tasks assigned to today that still need a time.</p>
-          <p>Drag a task onto the calendar or choose a start time to create a block. You can also click an empty slot. Blocks move in 15-minute steps and must finish by midnight. Clear the date to remove the time too and return the task to <strong>All dates</strong>.</p>
+          <h3>Choose a time</h3>
+          <p>Drag a task onto the calendar or click an empty slot. In the task editor, choose <strong>Add date</strong> to reveal <strong>Start</strong>. Pick an hour, then choose one of four quarter hours. Blocks must end by midnight.</p>
+          <p>For something you’re starting right away, choose <strong>Start now</strong>. At 10:52, your block begins at 10:45. If the task is already dated today, click <strong>Now</strong> beside <strong>Start</strong>.</p>
         </li>
         <li>
-          <h3>Record the result</h3>
-          <p>Open the task and choose <strong>Finish task</strong>. Write what you achieved and adjust the minutes to match the time you spent. For unscheduled tasks, <strong>Completed on</strong> defaults to today. Choose <strong>Save achievement</strong> to add the result to your log.</p>
+          <h3>Schedule two tasks at once</h3>
+          <p>Drag one task onto another, or right-click a block and choose <strong>New task at same time</strong>. The blocks sit side by side in Day and Week views. You can move either one independently or right-click it and choose <strong>Return to task list</strong>.</p>
         </li>
         <li>
-          <h3>Look back</h3>
-          <p><strong>Weekly review</strong> compares scheduled time with logged minutes, Monday through Sunday. Both count toward the task’s date. Finishing an unscheduled task adds only completed time.</p>
-          <p>In <strong>Achievements</strong>, search for a word or filter by category. Open an entry to correct it or reopen the task. Reopening removes its logged result and minutes.</p>
+          <h3>Keep a priority in view</h3>
+          <p>Open <strong>Priorities</strong> and click <strong>New priority</strong>. Write a reminder and pick a day or a date range. Click the yellow star above any of those days to read it. When the dates pass, the reminder moves to <strong>Past</strong>.</p>
+        </li>
+        <li>
+          <h3>Review your week</h3>
+          <p><strong>Weekly review</strong> shows scheduled time and block counts from Monday through Sunday. Each category gets the full duration of its tasks. The weekly total counts shared minutes once.</p>
+          <p>For example, if you listen to a 30-minute Italian lesson during an hour of design work, you’ll see 1 hour for Work, 30 minutes for Study and 1 hour overall.</p>
         </li>
       </ol>
     </section>
@@ -85,10 +90,9 @@
       <div>
         <p>Dayfold works offline. Your full planner stays on this Mac in <code>~/Library/Application Support/Dayfold/plan.json</code></p>
         <p>Open <strong>File → Backups</strong> to see when Dayfold last saved a snapshot. It checks at launch, after each change and when the day rolls over. Choose <strong>Show in Finder</strong> to see the files.</p>
-        <p><strong>Calendar.json</strong> includes the past 14 days, today, the next 14 days and every unfinished task without a time slot. <strong>Previous.json</strong> keeps the preceding snapshot within the same date window. The working planner keeps all dates.</p>
-        <p><strong>Achievements.jsonl</strong> holds the full result history. Edits, deletions and reopened tasks add records. Earlier versions remain readable in this file even when they leave the live log.</p>
-        <p><strong>Keep another copy.</strong> A local backup shares the Mac’s disk. Use <strong>Choose folder</strong> to copy the backup to a private location on another drive or in cloud storage. These files are plain text. Anyone who can access that location can read them.</p>
-        <p><strong>Restore missing items.</strong> Keep the files together. Choose <strong>Restore</strong> and select a calendar snapshot, or select the achievement file alone for results. Check the preview and confirm. Existing tasks keep their edits. A recovered task that overlaps another block goes back to the list.</p>
+        <p><strong>Calendar.json</strong> covers the past 14 days, today and the next 14 days. It includes priorities active during that window and every unscheduled task, regardless of date. <strong>Previous.json</strong> keeps the preceding snapshot within the same window. Your main planner keeps all dates.</p>
+        <p><strong>Keep another copy.</strong> Use <strong>Choose folder</strong> to copy the backups to a private location on another drive or in cloud storage. These files are plain text. Anyone who can access that location can read them.</p>
+        <p><strong>Restore missing items.</strong> Choose <strong>Restore</strong> and select either calendar snapshot. Check the number of items and confirm. Existing items keep their edits and recovered blocks keep their times, even when they overlap.</p>
       </div>
     </section>
   </main>

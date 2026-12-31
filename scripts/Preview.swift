@@ -8,24 +8,21 @@ struct Preview {
         let date = Day.calendar.date(from: DateComponents(year: 2026, month: 6, day: 10, hour: 11, minute: 40))!
         let week = Day(date).week
         var plan = Plan()
-        func task(_ title: String, _ goal: String, _ group: Int, _ day: Int?, _ at: Int?, _ minutes: Int, _ result: String? = nil, _ spent: Int? = nil) throws {
-            var item = Entry(title, goal: goal, category: plan.categories[group].id,
+        func task(_ title: String, _ notes: String, _ group: Int, _ day: Int?, _ at: Int?, _ minutes: Int) throws {
+            let item = Entry(title, notes: notes, category: plan.categories[group].id,
                              day: day.map { week[$0] }, start: at, minutes: minutes)
-            if let result, let day {
-                item.achievement = Achievement(result: result, minutes: spent ?? minutes,
-                                               logged: week[day].date.addingTimeInterval(Double(at ?? 0) * 60))
-            }
             try plan.save(item)
         }
 
-        try task("River walk", "Explore a new path", 1, 0, 480, 60, "Found a quiet route by the old bridge.", 45)
-        try task("Cover design", "Pick a direction for the cover", 0, 0, 570, 120, "Chose a two-colour cover and sent the first proof.", 105)
-        try task("Italian", "Practise ordering lunch", 2, 0, 780, 75, "Learned how to ask for a table by the window.")
-        try task("Grammar", "Review plurals", 2, 1, 525, 75, "Wrote ten sentences using irregular plurals.", 65)
-        try task("Photo edits", "Shortlist six images", 0, 1, 630, 105, "Selected six photographs for the summer issue.", 110)
-        try task("Market", "Get vegetables for dinner", 3, 1, 810, 60, "Picked up the ingredients for minestrone.")
-        try task("Park loop", "Walk the full route", 1, 2, 450, 60, "Walked the full loop before breakfast.", 50)
-        try task("Page layouts", "Draft three spreads", 0, 2, 540, 135, "Completed the opening spread and two alternates.", 125)
+        try task("River walk", "Explore a new path", 1, 0, 480, 60)
+        try task("Cover design", "Pick a direction for the cover", 0, 0, 570, 120)
+        try task("Italian", "Practise ordering lunch", 2, 0, 780, 75)
+        try task("Grammar", "Review plurals", 2, 1, 525, 75)
+        try task("Photo edits", "Shortlist six images", 0, 1, 630, 105)
+        try task("Market", "Get vegetables for dinner", 3, 1, 810, 60)
+        try task("Park loop", "Walk the full route", 1, 2, 450, 60)
+        try task("Page layouts", "Draft three spreads", 0, 2, 540, 135)
+        try task("Italian", "Listen to an interview", 2, 2, 570, 30)
         try task("Piano", "Play the last eight bars", 3, 2, 750, 60)
         try task("Reading", "Read the last chapter", 2, 2, 855, 90)
         try task("Print proofs", "Review the colour samples", 0, 3, 510, 120)
@@ -42,6 +39,10 @@ struct Preview {
         try task("Vocabulary cards", "Add twenty new words", 2, nil, nil, 30)
         try task("Pick up film", "Collect the new prints", 3, nil, nil, 30)
         try task("Evening ride", "Cycle the canal path", 1, 2, nil, 60)
+        try plan.savePriority(DayPriority("Sketch one small detail from each walk.", from: week[0], through: week[4]))
+        try plan.savePriority(DayPriority("Leave the afternoon free for reading.", from: week[2]))
+        try plan.savePriority(DayPriority("Try a new route to the market.", from: week[6]))
+        try plan.savePriority(DayPriority("Look for wildflowers on the way home.", from: week[0].adding(-7)))
         return Store(file: nil, initial: plan, date: date)
     }
 
@@ -73,8 +74,8 @@ struct Preview {
         try capture("week")
         store.tab = .weekly
         try capture("weekly")
-        store.tab = .log
-        try capture("log")
+        store.tab = .priorities
+        try capture("priorities")
         store.tab = .planner
         store.singleDay = true
         try capture("day", 1020, 680)

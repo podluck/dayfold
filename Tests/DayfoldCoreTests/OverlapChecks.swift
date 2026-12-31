@@ -1,0 +1,55 @@
+import Foundation
+import DayfoldCore
+
+func checkOverlaps(at root: URL, on day: Day) throws {
+    var plan = Plan()
+    let work = plan.categories[0].id
+    let study = plan.categories[2].id
+    let design = Entry("Cover", category: work, day: day, start: 540)
+    let reading = Entry("Italian", category: study, minutes: 30)
+    try plan.save(design)
+    try plan.save(reading)
+    try plan.save(Entry("Later", category: work, day: day))
+    let preview = reading.placement(on: day, at: 555)
+    let proposed = plan.blocks(on: day, preview: preview)
+    assert(proposed.map(\.column) == [0, 1] && proposed.map(\.columnCount) == [2, 2])
+    assert(plan.blocks(on: day).map(\.columnCount) == [1])
+    try plan.save(preview)
+    let pair = plan.blocks(on: day)
+    assert(pair.map(\.entry) == proposed.map(\.entry) && pair.map(\.column) == proposed.map(\.column))
+    let week = plan.week(containing: day)
+    let total = Totals(week)
+    assert(total.count == 2 && total.calendarMinutes == 60 && total.planned == 90)
+    assert(Totals(week.filter { $0.categoryID == work }).planned == 60)
+    assert(Totals(week.filter { $0.categoryID == study }).planned == 30)
+    // A drag on the same day replaces the original. Back-to-back tasks use the full width.
+    let moved = plan.blocks(on: day, preview: reading.placement(on: day, at: 600))
+    assert(moved.map(\.start) == [540, 600] && moved.map(\.columnCount) == [1, 1])
+    let tomorrow = day.adding(1)
+    try plan.save(Entry("Proof", category: work, day: tomorrow, start: 540))
+    assert(Totals(plan.week(containing: day)).calendarMinutes == 120)
+    assert(plan.blocks(on: tomorrow).map(\.columnCount) == [1])
+    let url = root.appending(path: "overlap.json")
+    try plan.write(to: url)
+    let saved = try Plan.load(from: url)
+    assert(saved == plan)
+    let backups = Backups(folder: root.appending(path: "Parallel"))
+    try backups.write(plan, today: day)
+    let recovered = try Backups.recover(backups.calendar)
+    assert(recovered.entries == plan.entries && recovered.blocks(on: day).map(\.column) == [0, 1])
+
+    // A third simultaneous task, then a chain that reuses both free columns.
+    let duplicate = Entry("Type", category: work, day: day, start: 540)
+    try plan.save(duplicate)
+    assert(plan.blocks(on: day).map(\.id) == [design.id, duplicate.id, reading.id])
+    assert(Totals(plan.entries.filter { $0.categoryID == work && $0.day == day }).planned == 120)
+    try plan.save(Entry("Proof", category: work, day: day, start: 585, minutes: 45))
+    try plan.save(Entry("Walk", category: work, day: day, start: 600, minutes: 30))
+    try plan.save(Entry("Lunch", category: work, day: day, start: 630, minutes: 15))
+    let layout = plan.blocks(on: day)
+    assert(layout.map(\.column) == [0, 1, 2, 2, 0, 0])
+    assert(layout.map(\.columnCount) == [3, 3, 3, 3, 3, 1])
+    let grouped = Totals(layout.map(\.entry))
+    assert(grouped.planned == 240 && grouped.calendarMinutes == 105 && grouped.count == 6)
+    print("Passed parallel placement, preview, column reuse, category time, weekly time and backup checks.")
+}

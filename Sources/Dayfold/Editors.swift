@@ -6,30 +6,20 @@ struct TaskEditor: View {
     @Environment(\.dismiss) private var dismiss
     @LocalState private var draft: Entry
     @LocalState private var choosingDate = false
-    @LocalState private var completionDate: Day?
-    @LocalState private var finishing: Bool
-    @LocalState private var result: String
-    @LocalState private var actual: String
     @LocalState private var error = ""
     @LocalState private var remove = false
-    @LocalState private var reopen = false
     @FocusState private var focus: Field?
-    private enum Field { case title, goal, result }
+    private enum Field { case title, notes }
     private var existing: Bool { store.plan.entries.contains { $0.id == draft.id } }
-    private var recorded: Bool { draft.achievement != nil }
 
-    init(entry: Entry, finish: Bool) {
+    init(entry: Entry) {
         _draft = LocalState(initialValue: entry)
-        _completionDate = LocalState(initialValue: entry.achievement == nil ? nil : entry.day)
-        _finishing = LocalState(initialValue: finish || entry.achievement != nil)
-        _result = LocalState(initialValue: entry.achievement?.result ?? "")
-        _actual = LocalState(initialValue: String(entry.achievement?.minutes ?? entry.minutes))
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             HStack {
-                Text(recorded ? "Achievement" : finishing ? "Finish task" : existing ? "Edit task" : "New task")
+                Text(existing ? "Edit task" : "New task")
                     .font(.heading(23))
                 Spacer()
                 if existing {
@@ -41,9 +31,9 @@ struct TaskEditor: View {
                 field("Task") {
                     TextField("What will you work on?", text: $draft.title).focused($focus, equals: .title)
                 }
-                field("Goal") {
-                    TextField("What would you like to achieve?", text: $draft.goal, axis: .vertical)
-                        .lineLimit(1...3).focused($focus, equals: .goal)
+                field("Notes") {
+                    TextField("Optional", text: $draft.notes, axis: .vertical)
+                        .lineLimit(1...3).focused($focus, equals: .notes)
                 }
             }.controlSize(.large)
             HStack(alignment: .top, spacing: 20) {
@@ -71,85 +61,56 @@ struct TaskEditor: View {
                 }
             }
             HStack(alignment: .top, spacing: 20) {
-                if finishing && draft.start == nil {
-                    field("Completed on") {
-                        datePicker("Completed on", day: $completionDate, fallback: store.today)
-                    }
-                } else {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text("Date").font(.system(size: 13, weight: .medium))
-                        HStack(spacing: 4) {
-                            if let day = draft.day {
-                                datePicker("Date", day: $draft.day, fallback: day)
-                                Button { draft.clearDate() } label: {
-                                    Image(systemName: "xmark.circle").frame(width: 16)
-                                }
-                                .buttonStyle(ActionStyle(flat: true))
-                                .help("Clear date and time").accessibilityLabel("Clear date and time")
-                            } else {
-                                Button { choosingDate = true } label: {
-                                    Label("Add date", systemImage: "calendar")
-                                }
-                                .buttonStyle(ActionStyle())
-                                .popover(isPresented: $choosingDate) { dateChoices }
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Date").font(.system(size: 13, weight: .medium))
+                    HStack(spacing: 4) {
+                        if let day = draft.day {
+                            datePicker("Date", day: $draft.day, fallback: day)
+                            Button { draft.clearDate() } label: {
+                                Image(systemName: "xmark.circle").frame(width: 16)
                             }
-                        }.frame(width: 174, height: 30, alignment: .leading)
-                    }
-                    if draft.day != nil {
-                        field("Start") {
-                            Picker("Start", selection: $draft.start) {
-                                Text("No time").tag(nil as Int?)
-                                ForEach(0..<96, id: \.self) { i in Text(clockTime(i * 15)).tag(Optional(i * 15)) }
-                            }.frame(width: 174, height: 30).labelsHidden()
+                            .buttonStyle(ActionStyle(flat: true))
+                            .help("Clear date and time").accessibilityLabel("Clear date and time")
+                        } else {
+                            Button { choosingDate = true } label: {
+                                Label("Add date", systemImage: "calendar")
+                            }
+                            .buttonStyle(ActionStyle())
+                            .popover(isPresented: $choosingDate) { dateChoices }
+                            startNow
+                        }
+                    }.frame(width: draft.day == nil ? nil : 174, height: 30, alignment: .leading)
+                }
+                if let day = draft.day {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("Start").font(.system(size: 13, weight: .medium))
+                        HStack(spacing: 4) {
+                            StartTimePicker(start: $draft.start, currentHour: store.currentMinute / 60)
+                            if day == store.today { startNow }
                         }
                     }
                 }
             }
             Rule()
-            if finishing {
-                field("What did you achieve or learn?") {
-                    TextField("Write a result for your log", text: $result, axis: .vertical)
-                        .lineLimit(2...4).controlSize(.large).focused($focus, equals: .result)
-                }
-                HStack {
-                    Text("Time spent").fontWeight(.regular)
-                    TextField("Minutes", text: $actual).frame(width: 65).accessibilityLabel("Actual minutes")
-                    Text("minutes")
-                }
-            }
             if !error.isEmpty { Text(error).foregroundStyle(Color.signal).fixedSize(horizontal: false, vertical: true) }
             HStack {
-                if existing && !finishing {
-                    Button("Finish task…") {
-                        actual = String(draft.minutes)
-                        finishing = true
-                        focus = .result
-                    }.buttonStyle(ActionStyle())
-                } else if recorded {
-                    Button("Reopen task") { reopen = true }.buttonStyle(ActionStyle())
-                } else if finishing {
-                    Button("Back") { finishing = false; error = "" }.buttonStyle(ActionStyle())
-                }
                 Spacer()
                 Button("Cancel") { dismiss() }.buttonStyle(ActionStyle(flat: true)).keyboardShortcut(.cancelAction)
-                Button(finishing ? "Save achievement" : existing ? "Save" : "Add task") {
+                Button(existing ? "Save" : "Add task") {
                     save()
                 }.buttonStyle(ActionStyle(primary: true)).keyboardShortcut(.defaultAction)
             }
         }
         .padding(26).frame(width: 470).background(Color.paper)
-        .onAppear { focus = finishing ? .result : .title }
+        .onAppear { focus = .title }
+        .onChange(of: draft) { error = "" }
         .alert("Delete this task?", isPresented: $remove) {
             Button("Cancel", role: .cancel) {}
             Button("Delete", role: .destructive) {
                 do { try store.update { $0.delete(draft.id) }; dismiss() }
                 catch { self.error = error.localizedDescription }
             }
-        } message: { Text("The task and any logged achievement will be removed.") }
-        .alert("Reopen this task?", isPresented: $reopen) {
-            Button("Cancel", role: .cancel) {}
-            Button("Reopen", role: .destructive) { save(reopening: true) }
-        } message: { Text("This removes its result and completed minutes from the log and weekly review.") }
+        }
     }
 
     private func field<Content: View>(_ name: String, @ViewBuilder control: () -> Content) -> some View {
@@ -157,6 +118,17 @@ struct TaskEditor: View {
             Text(name).font(.system(size: 13, weight: .medium))
             control().accessibilityLabel(name)
         }
+    }
+
+    private var startNow: some View {
+        Button {
+            draft.startNow()
+        } label: {
+            Label(draft.day == nil ? "Start now" : "Now", systemImage: "clock")
+                .foregroundStyle(Color.pine)
+        }
+        .buttonStyle(ActionStyle(flat: true))
+        .help("Use the start of the current 15-minute block today")
     }
 
     private var dateChoices: some View {
@@ -185,15 +157,9 @@ struct TaskEditor: View {
                    displayedComponents: .date).labelsHidden()
     }
 
-    private func save(reopening: Bool = false) {
-        var item = draft
-        if reopening {
-            item.reopen()
-        } else if finishing {
-            item.finish(result: result, minutes: Int(actual.trimmed) ?? 0, on: completionDate ?? store.today)
-        }
+    private func save() {
         do {
-            try store.saveTask(item, reopening: reopening)
+            try store.saveTask(draft)
             dismiss()
         } catch { self.error = error.localizedDescription }
     }

@@ -2,26 +2,32 @@ import SwiftUI
 import DayfoldCore
 
 enum SectionTab: String, CaseIterable {
-    case planner = "Planner", weekly = "Weekly review", log = "Achievements"
+    case planner = "Planner", weekly = "Weekly review", priorities = "Priorities"
     var symbol: String {
         switch self {
         case .planner: "calendar"
         case .weekly: "chart.bar"
-        case .log: "book.closed"
+        case .priorities: "star"
         }
     }
 }
 
 enum Sheet: Identifiable {
-    case task(Entry, finish: Bool = false)
+    case task(Entry)
+    case priority(DayPriority)
     case categories, backups
     var id: String {
         switch self {
-        case let .task(e, _): e.id.uuidString
+        case let .task(e): e.id.uuidString
+        case let .priority(priority): priority.id.uuidString
         case .categories: "categories"
         case .backups: "backups"
         }
     }
+}
+
+enum TaskFilter {
+    case today, allDates
 }
 
 final class Store: ObservableObject {
@@ -32,7 +38,7 @@ final class Store: ObservableObject {
     @Published var modal: Sheet?
     @Published var message: String?
     @Published var now: Date
-    @Published var showAll = true
+    @Published var taskFilter: TaskFilter = .allDates
     @Published var scrollRequest = 0
     @Published var landing: Entry?
     var gridBounds = CGRect.zero
@@ -136,7 +142,8 @@ final class Store: ObservableObject {
     }
 
     var pending: [Entry] {
-        plan.entries.filter { $0.isPending && (showAll || $0.day == focus) }
+        let currentDay = today
+        return plan.entries.filter { $0.isPending && (taskFilter == .allDates || $0.day == currentDay) }
             .sorted { lhs, rhs in
                 switch (lhs.day, rhs.day) {
                 case let (a?, b?): return a < b
@@ -146,13 +153,16 @@ final class Store: ObservableObject {
             }
     }
 
-    func add(on day: Day? = nil, at start: Int? = nil) {
-        let minutes = min(60, 1440 - (start ?? 0))
+    func add(on day: Day? = nil, at start: Int? = nil, minutes: Int = 60) {
         modal = .task(Entry("", category: taskCategories[0].id, day: day,
-                            start: start, minutes: minutes))
+                            start: start, minutes: min(minutes, 1440 - (start ?? 0))))
     }
 
-    func saveTask(_ item: Entry, reopening: Bool = false) throws {
+    func addPriority(on day: Day? = nil) {
+        modal = .priority(DayPriority("", from: day ?? today))
+    }
+
+    func saveTask(_ item: Entry) throws {
         let previous = plan.entries.first { $0.id == item.id }
         let addCategory = item.categoryID == uncategorized.id
         try update { plan in
@@ -165,13 +175,12 @@ final class Store: ObservableObject {
         if let day = item.scheduledDay, day != previous?.scheduledDay {
             focus = day
         }
-        if previous == nil || reopening { tab = .planner }
+        if previous == nil { tab = .planner }
     }
 
     var days: [Day] { singleDay ? [focus] : focus.week }
 
     func move(_ item: Entry, to day: Day, at minute: Int?) {
-        guard item.achievement == nil else { return }
         do {
             try saveTask(item.placement(on: day, at: minute))
         } catch { message = error.localizedDescription }

@@ -25,6 +25,13 @@ public struct Day: Hashable, Codable, Comparable, Identifiable {
         Self.calendar.date(from: DateComponents(year: year, month: month, day: day, hour: 12))!
     }
 
+    var isValid: Bool {
+        guard (1...9999).contains(year), (1...12).contains(month), (1...31).contains(day),
+              let value = Self.calendar.date(from: DateComponents(year: year, month: month, day: day, hour: 12))
+        else { return false }
+        return Day(value) == self
+    }
+
     public func adding(_ days: Int) -> Day {
         Day(Self.calendar.date(byAdding: .day, value: days, to: date)!)
     }

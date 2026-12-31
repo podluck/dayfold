@@ -60,8 +60,24 @@ struct Planner: View {
                         }.buttonStyle(.plain)
                         .accessibilityLabel(day.label("EEEE d MMMM"))
                         .accessibilityAddTraits(day == store.focus ? .isSelected : [])
+                        .contextMenu {
+                            Button("New priority for " + day.label("d MMMM") + "…") {
+                                store.addPriority(on: day)
+                            }
+                        }
                     }
                 }.padding(.bottom, 6)
+                let priorities = store.days.map { (day: $0, items: store.plan.priorities(on: $0)) }
+                if priorities.contains(where: { !$0.items.isEmpty }) {
+                    HStack(spacing: 0) {
+                        Text("All day").font(.system(size: 11)).foregroundStyle(Color.muted)
+                            .frame(width: gutter)
+                        ForEach(priorities, id: \.day) { column in
+                            PriorityMarker(day: column.day, items: column.items)
+                                .frame(maxWidth: .infinity)
+                        }
+                    }.padding(.bottom, 5)
+                }
                 Rule()
                 Timeline()
             }
@@ -116,7 +132,7 @@ struct Timeline: View {
                     }
                     HStack(spacing: 0) {
                         ForEach(store.days) { day in
-                            DayColumn(day: day, entries: store.plan.entries.filter { $0.day == day && $0.start != nil })
+                            DayColumn(day: day)
                         }
                     }
                     .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { store.gridBounds = $0 }
@@ -135,7 +151,6 @@ struct Timeline: View {
 struct DayColumn: View {
     @EnvironmentObject var store: Store
     let day: Day
-    let entries: [Entry]
 
     var body: some View {
         ZStack(alignment: .topLeading) {
@@ -145,11 +160,15 @@ struct DayColumn: View {
                     store.add(on: day, at: Entry.snapped(location.y * 60 / hour))
                 }
             Rule(vertical: true)
-            ForEach(entries) { item in
-                let h = CGFloat(item.minutes) * hour / 60
-                Block(entry: item, height: h - 2)
-                    .padding(.horizontal, 3)
-                    .offset(y: CGFloat(item.start ?? 0) * hour / 60 + 1)
+            GeometryReader { geo in
+                ForEach(store.plan.blocks(on: day, preview: store.landing)) { slot in
+                    let gap = min(3, geo.size.width / CGFloat(slot.columnCount + 1) * 0.15)
+                    let stride = (geo.size.width - gap) / CGFloat(slot.columnCount)
+                    Block(entry: slot.entry, width: stride - gap,
+                          height: CGFloat(slot.entry.minutes) * hour / 60 - 2,
+                          isPreview: store.landing?.id == slot.id && store.landing?.scheduledDay == day)
+                        .offset(x: gap + CGFloat(slot.column) * stride, y: CGFloat(slot.start) * hour / 60 + 1)
+                }
             }
             if day == store.today {
                 Rectangle().fill(Color.signal.opacity(0.70)).frame(height: 1)
@@ -159,61 +178,51 @@ struct DayColumn: View {
                     .offset(y: CGFloat(store.currentMinute) * hour / 60)
                     .allowsHitTesting(false)
             }
-            if let item = store.landing, item.day == day, let preview = item.start {
-                let valid = (try? store.plan.validate(item)) != nil
-                let tint = valid ? store.plan.category(item.categoryID).swatch.text : .signal
-                Text(valid ? clockTime(preview) + (item.minutes >= 30 ? "  " + item.title : "") : "Unavailable")
-                    .lineLimit(item.minutes >= 30 ? 2 : 1)
-                    .font(.system(size: 12, weight: .medium)).foregroundStyle(tint)
-                    .frame(maxWidth: .infinity, alignment: .leading).padding(.leading, 5)
-                    .frame(height: max(18, CGFloat(item.minutes) * hour / 60 - 2), alignment: .top)
-                    .background(Color.paper.opacity(0.94))
-                    .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(tint, style: StrokeStyle(lineWidth: 1.5, dash: [4, 2])))
-                    .padding(.horizontal, 3).offset(y: CGFloat(preview) * hour / 60)
-                    .allowsHitTesting(false)
-            }
         }
         .frame(maxWidth: .infinity).frame(height: hour * 24)
         .clipped()
-
     }
 }
 
 struct Block: View {
     @EnvironmentObject var store: Store
     let entry: Entry
+    let width: CGFloat
     let height: CGFloat
+    let isPreview: Bool
     @LocalState private var hovering = false
 
-    @ViewBuilder var body: some View {
-        if entry.achievement == nil {
-            face.gesture(store.drag(entry))
-        } else {
-            face
-        }
-    }
-
-    var face: some View {
+    var body: some View {
         let category = store.plan.category(entry.categoryID)
-        let ink = category.swatch.text
-        let done = entry.achievement != nil
-        let compact = height < 42
+        let valid = !isPreview || (try? store.plan.validate(entry)) != nil
+        let ink = valid ? category.swatch.text : Color.signal
+        let narrow = width < 84
+        let compact = height < 42 || narrow
+        let titleSize: CGFloat = width < 52 ? 11 : (compact ? 12 : 13)
+        let titleLines = narrow ? min(5, max(1, Int((height - 22) / 15))) : (height >= 68 ? 2 : 1)
+        let shape = RoundedRectangle(cornerRadius: compact ? 4 : 7)
+        let start = clockTime(entry.start ?? 0)
         return VStack(alignment: .leading, spacing: compact ? 1 : 4) {
-            HStack(alignment: .firstTextBaseline, spacing: 3) {
-                Text(entry.title).font(.system(size: compact ? 12 : 13, weight: .medium))
-                    .lineLimit(height >= 68 ? 2 : 1).minimumScaleFactor(0.90)
-                Spacer(minLength: 0)
-                if done || hovering {
-                    Image(systemName: done ? "checkmark.circle.fill" : "circle")
-                        .font(.system(size: 13))
-                        .onTapGesture { store.modal = .task(entry, finish: true) }
-                        .help(done ? "View result" : "Finish task")
+            if isPreview {
+                if valid {
+                    Text(start).font(.system(size: 11, weight: .medium)).monospacedDigit()
+                        .lineLimit(1).minimumScaleFactor(0.8)
+                } else if narrow {
+                    Image(systemName: "nosign").font(.system(size: 11))
+                } else {
+                    Text("Unavailable").font(.system(size: 12)).lineLimit(1)
                 }
             }
-            if height >= 33 {
-                Text(entry.timeRange).font(.system(size: 11)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.9)
+            if !isPreview || height >= 33 {
+                Text(width < 32 ? String(entry.title.prefix(width < 24 ? 1 : 2)) : entry.title)
+                    .font(.system(size: titleSize, weight: .medium))
+                    .lineLimit(titleLines).allowsTightening(true).minimumScaleFactor(0.9)
             }
-            if height >= 85 {
+            if !isPreview && height >= 33 && width >= 38 {
+                Text(narrow ? start : entry.timeRange)
+                    .font(.system(size: 11)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.9)
+            }
+            if height >= 85 && !narrow && !isPreview {
                 Spacer(minLength: 1)
                 HStack(spacing: 5) {
                     Circle().fill(category.swatch.solid).frame(width: 7, height: 7)
@@ -221,21 +230,27 @@ struct Block: View {
                 }
             }
         }
-        .padding(.horizontal, compact ? 5 : 7).padding(.vertical, compact ? 1 : 6)
-        .frame(maxWidth: .infinity, alignment: .leading).frame(height: height, alignment: .topLeading)
+        .padding(.horizontal, narrow ? min(4, width * 0.06) : compact ? 5 : 7)
+        .padding(.vertical, height < 42 ? 1 : narrow ? 4 : 6)
+        .frame(width: width, height: height, alignment: .topLeading)
         .foregroundStyle(ink)
-        .background(category.swatch.fill, in: RoundedRectangle(cornerRadius: compact ? 4 : 7))
+        .background(isPreview ? Color.paper.opacity(0.94) : category.swatch.fill, in: shape)
         .overlay {
-            if hovering { RoundedRectangle(cornerRadius: compact ? 4 : 7).strokeBorder(category.swatch.solid) }
+            if isPreview {
+                shape.strokeBorder(ink, style: StrokeStyle(lineWidth: 1.5, dash: [4, 2]))
+            } else if hovering {
+                shape.strokeBorder(category.swatch.solid)
+            }
         }
         .contentShape(Rectangle()).clipped()
         .onHover { hovering = $0 }
         .onTapGesture { store.modal = .task(entry) }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(entry.title), \(category.name), \(entry.timeRange)" + (done ? ", completed" : ""))
+        .accessibilityLabel("\(entry.title), \(category.name), \(entry.timeRange)")
         .accessibilityAction { store.modal = .task(entry) }
-        .help("\(entry.title) · \(category.name)\n\(entry.timeRange)\n\(entry.achievement?.result ?? entry.goal)")
+        .help("\(entry.title) · \(category.name)\n\(entry.timeRange)" + (entry.notes.isEmpty ? "" : "\n" + entry.notes))
         .contextMenu { TaskMenu(entry: entry) }
+        .gesture(store.drag(entry))
     }
 }
 
@@ -244,14 +259,12 @@ struct TaskMenu: View {
     let entry: Entry
     var body: some View {
         Button("Edit task…") { store.modal = .task(entry) }
-        if entry.achievement == nil {
-            Button("Finish task…") { store.modal = .task(entry, finish: true) }
-            if let day = entry.scheduledDay {
-                Button("Return to task list") { store.move(entry, to: day, at: nil) }
-            }
+        if let day = entry.scheduledDay {
+            Button("New task at same time…") { store.add(on: day, at: entry.start, minutes: entry.minutes) }
+            Button("Return to task list") { store.move(entry, to: day, at: nil) }
         }
         Button("Duplicate…") {
-            store.modal = .task(Entry(entry.title, goal: entry.goal, category: entry.categoryID,
+            store.modal = .task(Entry(entry.title, notes: entry.notes, category: entry.categoryID,
                                       minutes: entry.minutes))
         }
     }

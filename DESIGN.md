@@ -68,7 +68,7 @@ typography:
     fontSize: "20pt"
     fontWeight: 500
     letterSpacing: "-0.45pt"
-  result:
+  summary:
     fontFamily: "-apple-system, system-ui, sans-serif"
     fontSize: "16pt"
     fontWeight: 400
@@ -175,9 +175,6 @@ components:
   nav-tab-hover:
     textColor: "{colors.ink}"
     backgroundColor: "{colors.oat}"
-  search:
-    width: "182pt"
-    textColor: "{colors.ink}"
   month-selection:
     textColor: "{colors.pine}"
     backgroundColor: "{colors.sage}"
@@ -231,9 +228,9 @@ Pale sage carries pine labels on the primary action and selected date. Muted eve
 
 ### Secondary
 
-Blue, leaf, lilac, apricot, rose, teal, ochre and slate each have three roles. Use the solid shade for dots and completed bars, the fill for calendar blocks and planned bars, and the text shade for readable labels. A category travels with its colour across views.
+Blue, leaf, lilac, apricot, rose, teal, ochre and slate each have three roles. Use the solid shade for dots and weekly bars, the fill for calendar blocks, and the text shade for readable labels. A category travels with its colour across views.
 
-**The Category Rule.** Keep a task’s colour when it is finished. Add a check to show completion.
+**The Category Rule.** Use each category’s colour consistently in the task list, on the calendar and in Weekly review.
 
 ### Tertiary
 
@@ -245,10 +242,10 @@ Warm paper fills the window. Oat separates the sidebar, and wash picks out the a
 
 ## Typography
 
-Helvetica Neue sets the headings and wordmark. The app uses the Mac system face for controls, results and small labels. The guide uses Helvetica Neue throughout, with Helvetica, Arial and sans-serif fallbacks.
+Helvetica Neue sets the headings and wordmark. The app uses the Mac system face for controls, summaries and small labels. The guide uses Helvetica Neue throughout, with Helvetica, Arial and sans-serif fallbacks.
 
 - **Display and headings.** Give the weekly total the largest type (38 pt). Report titles follow at 30 pt, the month at 26 pt and sheet titles at 23 pt. The year sits alongside the month in a lighter weight (25 pt, 300).
-- **Rows and controls.** Use regular weight for results (16 pt), task names in the list (14 pt) and actions (13 pt). Medium weight singles out field names, tabs and calendar task titles (13 pt). Time ranges use 11 pt.
+- **Rows and controls.** Use regular weight for the weekly summary (16 pt), task names in the list (14 pt) and actions (13 pt). Medium weight singles out field names, tabs and calendar task titles (13 pt). Time ranges use 11 pt.
 - **Guide.** Let the title scale from 42 to 66 px on desktop. Set sections and steps at 32 and 23 px with tight leading (1.12). Give body copy more room (17 px, 1.55).
 
 **The Figures Rule.** Use tabular digits for clock times and report columns. Align each column of durations to the right.
@@ -279,24 +276,26 @@ The guide’s download action uses a line icon and a pine label. Its background 
 
 ### Navigation and fields
 
-Pair each Mac tab name with a line icon. Hover uses oat, while the current tab keeps its wash. Use native pickers and text fields with labelled controls and platform focus behaviour. The log search is 182 pt wide. On the guide, mark the current preview with sage and keep a full-size image link available.
+Pair each Mac tab name with a line icon. Hover uses oat, while the current tab keeps its wash. Use native pickers and text fields with labelled controls and platform focus behaviour. Only the task title is required. On the guide, mark the current preview with sage and keep a full-size image link available.
 
 ### Task rows and calendar blocks
 
 A six-dot grip leads each unscheduled row. Place the category dot and name under the task title and align the duration at the far edge. Dragging shows a dashed outline and a start time at the proposed position. An invalid position reads “Unavailable”.
 
-Inset blocks by 3 pt on each side and 1 pt at each end. Use compact styling below 42 pt of block height. Show the time range from 33 pt, allow a second title line from 68 pt and add a category label from 85 pt. Hover outlines the block in its solid shade and exposes a completion control.
+Inset blocks by 3 pt on each side and 1 pt at each end. Use compact styling below 42 pt of block height. Show the time range from 33 pt, allow a second title line from 68 pt and add a category label from 85 pt. Hover outlines the block in its solid shade.
 
-### Review and log
+Place simultaneous blocks side by side, with the same widths during a drag and after the drop. When a block is narrower than 84 pt, use compact styling and show the start time if it fits. Let longer titles wrap into the space available. Keep the full title, category and time range available on hover.
 
-Show the pale planned bar above the solid completed bar with a 3 pt gap. Scale both to the largest duration across all categories. Keep the exact durations alongside. In the log, group results by date and put the result above the muted task title. Highlight the whole row in oat on hover.
+### Weekly review
+
+Show one 12 pt bar per category, scaled to the largest scheduled duration. Align the duration and block count in columns on the right. When tasks overlap, explain beside the total that shared minutes count once for the week and in full for each task. When the week has no scheduled blocks, offer a direct route back to the planner.
 
 ## Do's and Don'ts
 
 ### Do
 
 - **Do** keep the same hour height when switching from a week to a single day.
-- **Do** pair coloured data with readable names, values or completion marks.
+- **Do** pair coloured data with readable names and values.
 - **Do** use fictional examples in public previews.
 
 ### Don't

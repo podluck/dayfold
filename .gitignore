@@ -1,23 +1,65 @@
+# Finder metadata and macOS diagnostics
 .DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100/
+.Trashes/
+.fseventsd/
+*.crash
+*.ips
+
+# Local Codex hooks, skill links and design working files
+/.agents
+/.codex
+/PRODUCT.md
+/.impeccable/*
+
+# Swift, Xcode and local build products
 .build/
 .swiftpm/
-dist/
-*.xcuserstate
+/build/
+DerivedData/
 xcuserdata/
-*.local.*
-.env*
-*.sqlite*
-*.db*
-*.log
-*.json
-*.jsonl
-Backups/
-!/.impeccable/design.json
-!/.impeccable/live/config.json
+*.xcuserstate
+*.xccheckout
+*.xcscmblueprint
+*.xcarchive/
+*.xcresult/
+*.dSYM/
+dist/
 *.zip
 *.app/
 *.dmg
-*.dSYM/
+*.pkg
+
+# Planner data, snapshots, local preferences and logs
+Backups/
+Dayfold Backups/
+io.github.podluck.dayfold.plist
+io.github.podluck.dayfold.savedState/
+*.sqlite*
+*.db*
+*.log
+*.bak
+*.json
+*.jsonl
+
+# Only the shared Impeccable design metadata belongs in Git.
+!/.impeccable/design.json
+
+# Local configuration and signing credentials
+*.local
+*.local.*
+.env*
+*.p8
 *.p12
+*.pfx
+*.pem
 *.key
+*.cer
+*.certSigningRequest
 *.mobileprovision
+*.provisionprofile
+*.keychain
+*.keychain-db
